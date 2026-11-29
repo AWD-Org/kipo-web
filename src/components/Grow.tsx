@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
+import { scrollToY } from "./Motion";
 import { Kipo, type KipoPlant, type KipoStage } from "./Kipo";
 import { DropIcon } from "./KipoPet";
 
@@ -45,6 +46,16 @@ export function Grow() {
     );
   }
 
+  /** Al tocar una etapa, baja (o sube) justo a la mitad de su tramo de scroll. */
+  function goTo(i: number) {
+    const el = ref.current;
+    if (!el) return;
+    haptic("selection");
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const range = el.offsetHeight - window.innerHeight;
+    scrollToY(top + range * ((i + 0.5) / STEPS.length));
+  }
+
   const step = STEPS[index];
   return (
     <div ref={ref} style={{ height: `${STEPS.length * 55}vh` }} className="relative">
@@ -76,10 +87,12 @@ export function Grow() {
           {/* Avance: una etapa por punto, con su nombre. */}
           <ol className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Etapas de Kipo">
             {STEPS.map((s, i) => (
-              <li key={s.stage}
-                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${i === index ? "bg-brand text-on-brand" : "glass text-ink-2"}`}
-                  aria-current={i === index ? "step" : undefined}>
-                {s.name}
+              <li key={s.stage}>
+                <button type="button" onClick={() => goTo(i)} aria-current={i === index ? "step" : undefined}
+                        aria-label={`Ver la etapa ${s.name}`}
+                        className={`rounded-full px-3 py-1.5 text-sm transition-[background-color,color,transform] duration-300 active:scale-95 ${i === index ? "bg-brand text-on-brand" : "glass text-ink-2 hover:text-ink"}`}>
+                  {s.name}
+                </button>
               </li>
             ))}
           </ol>

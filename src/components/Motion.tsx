@@ -4,12 +4,21 @@ import Lenis from "lenis";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 
+let lenisInstance: Lenis | null = null;
+
+/** Lleva la página a una altura con el mismo scroll suave (o normal, si no hay Lenis). */
+export function scrollToY(y: number) {
+  if (lenisInstance) lenisInstance.scrollTo(y, { duration: 1.1 });
+  else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
 /** Scroll suave (Lenis) sincronizado con ScrollTrigger. Sin él con Reducir movimiento. */
 export function SmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     // lerp más alto = responde más rápido a la rueda, sin sentirse pegajoso.
     const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, wheelMultiplier: 1.05 });
+    lenisInstance = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     // Las imágenes y la fuente cambian alturas: recalcula los pines cuando todo cargó.
     const refresh = () => ScrollTrigger.refresh();
@@ -18,7 +27,7 @@ export function SmoothScroll() {
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    return () => { gsap.ticker.remove(tick); window.removeEventListener("load", refresh); lenis.destroy(); };
+    return () => { gsap.ticker.remove(tick); window.removeEventListener("load", refresh); lenis.destroy(); lenisInstance = null; };
   }, []);
   return null;
 }

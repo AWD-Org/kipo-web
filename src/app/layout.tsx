@@ -14,14 +14,19 @@ const bricolage = localFont({
   weight: "200 800",
 });
 
+/** ~150 caracteres: lo que Google muestra completo. Con lo que la gente busca: gastos, tarjetas, meses sin intereses. */
 const description =
-  "Kipo es la app de finanzas para iPhone que anota tus pagos con Apple Pay, te dice cuánto pagar de tus tarjetas para no generar intereses y crece contigo. Hecha en México.";
+  "Tus gastos se registran solos con Apple Pay. Kipo te dice cuánto pagar de tus tarjetas para no generar intereses y lleva tus meses sin intereses.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Kipo: cuida tu dinero, crece tu Kipo", template: "%s · Kipo" },
+  title: { default: "Kipo: app de gastos y tarjetas de crédito para iPhone", template: "%s · Kipo" },
   description,
   applicationName: "Kipo",
+  category: "finance",
+  creator: site.company,
+  publisher: site.company,
+  formatDetection: { telephone: false, email: false, address: false },
   alternates: { canonical: "/", languages: { "es-MX": "/" } },
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
   openGraph: {

@@ -6,6 +6,7 @@ import { HeroVisual } from "@/components/Hero";
 import { KipoPet } from "@/components/KipoPet";
 import { Rise, SplitReveal } from "@/components/Motion";
 import { Faq } from "@/components/Sections";
+import { FAQ } from "@/lib/faq";
 import { site } from "@/lib/site";
 
 const jsonLd = {
@@ -14,11 +15,23 @@ const jsonLd = {
     { "@type": "Organization", "@id": `${site.url}/#org`, name: site.company, url: site.url, email: site.email },
     {
       "@type": "MobileApplication", "@id": `${site.url}/#app`, name: "Kipo",
+      description: "App de finanzas personales para iPhone: registra gastos e ingresos, también solos con Apple Pay, calcula cuánto pagar de tus tarjetas de crédito para no generar intereses y lleva tus meses sin intereses.",
       operatingSystem: "iOS 17 o posterior", applicationCategory: "FinanceApplication",
-      inLanguage: "es-MX", publisher: { "@id": `${site.url}/#org` },
+      inLanguage: "es-MX", countriesSupported: "MX", publisher: { "@id": `${site.url}/#org` },
+      image: `${site.url}/app-icon.png`, screenshot: `${site.url}/screens/home-light.jpg`,
+      featureList: [
+        "Registro automático de pagos con Apple Pay", "Gastos e ingresos en tres toques",
+        "Cuánto pagar de cada tarjeta de crédito para no generar intereses", "Meses sin intereses",
+        "Límites por mes y por categoría", "Dividir gastos con amigos", "Estadísticas de gasto",
+        "Varias monedas", "Respaldo cifrado de extremo a extremo",
+      ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "MXN" },
     },
-    { "@type": "WebSite", "@id": `${site.url}/#web`, url: site.url, name: "Kipo", inLanguage: "es-MX" },
+    { "@type": "WebSite", "@id": `${site.url}/#web`, url: site.url, name: "Kipo", inLanguage: "es-MX", publisher: { "@id": `${site.url}/#org` } },
+    {
+      "@type": "FAQPage", "@id": `${site.url}/#faq`, inLanguage: "es-MX",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
   ],
 };
 
