@@ -149,6 +149,7 @@ h1, h2, h3 { text-wrap: balance; }
     transform-origin: 50% 90%;
     transform-box: fill-box;
   }
+  .kipo-float { animation: kipo-float 4.5s ease-in-out infinite; }
   .kipo-blink {
     animation: kipo-blink 5.5s infinite;
     transform-origin: center;
@@ -159,6 +160,12 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes kipo-sway {
   0%, 100% { transform: rotate(-1.5deg); }
   50% { transform: rotate(1.5deg); }
+}
+
+/* Kipo de agua flota en vez de mecerse. */
+@keyframes kipo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 @keyframes kipo-blink {

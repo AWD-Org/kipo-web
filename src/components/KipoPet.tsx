@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { haptic } from "@/lib/haptics";
 import { Kipo, type KipoMood, type KipoStage } from "./Kipo";
 
 type Drop = { id: number; kind: "water" | "sun" | "leaf" };
@@ -40,6 +41,7 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
   function poke() {
     const kinds: Drop["kind"][] = ["water", "sun", "leaf"];
     const kind = kinds[jumps % kinds.length];
+    haptic(kind === "sun" ? "success" : "medium");
     const id = Date.now();
     setDrops((d) => [...d, { id, kind }]);
     setJumps((n) => n + 1);

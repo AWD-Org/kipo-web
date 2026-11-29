@@ -74,23 +74,3 @@ export function Phone({ light, dark, alt = "", screen, overlay, rest = { x: 6, y
     </div>
   );
 }
-
-/**
- * Foco sobre una zona de la captura: el resto de la pantalla se oscurece y, al llegar, un toque
- * se expande desde el centro, como el dedo sobre el botón. Valores en % del ancho y alto de la pantalla.
- */
-export function Spot({ x, y, w, h, tap }: { x: number; y: number; w: number; h: number; tap?: number }) {
-  const spring = { type: "spring", stiffness: 140, damping: 22 } as const;
-  return (
-    <>
-      <motion.span aria-hidden className="pointer-events-none absolute rounded-full shadow-[0_0_0_200vmax_rgb(10_10_20/0.42)] ring-[1.5px] ring-white/80"
-                   initial={false}
-                   animate={{ left: `${x - w / 2}%`, top: `${y - h / 2}%`, width: `${w}%`, height: `${h}%` }}
-                   transition={spring} />
-      <motion.span key={tap} aria-hidden className="pointer-events-none absolute aspect-square w-[11%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70"
-                   style={{ left: `${x}%`, top: `${y}%` }}
-                   initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 0.9, 1.6], opacity: [0, 0.75, 0] }}
-                   transition={{ duration: 0.9, delay: 0.35, ease: "easeOut" }} />
-    </>
-  );
-}

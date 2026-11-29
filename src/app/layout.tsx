@@ -15,11 +15,11 @@ const bricolage = localFont({
 });
 
 const description =
-  "Kipo es la app para iPhone que anota tus gastos en un segundo, te avisa cuánto pagar de tus tarjetas sin intereses y crece contigo. Hecha en México.";
+  "Kipo es la app de finanzas para iPhone que anota tus pagos con Apple Pay, te dice cuánto pagar de tus tarjetas para no generar intereses y crece contigo. Hecha en México.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Kipo: tus gastos y tarjetas en un vistazo, en tu iPhone", template: "%s · Kipo" },
+  title: { default: "Kipo: cuida tu dinero, crece tu Kipo", template: "%s · Kipo" },
   description,
   applicationName: "Kipo",
   alternates: { canonical: "/", languages: { "es-MX": "/" } },

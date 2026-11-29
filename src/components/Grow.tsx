@@ -2,20 +2,21 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useRef, useState } from "react";
-import { Kipo, type KipoStage } from "./Kipo";
+import { haptic } from "@/lib/haptics";
+import { Kipo, type KipoPlant, type KipoStage } from "./Kipo";
 import { DropIcon } from "./KipoPet";
 
 const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood: "normal" | "happy" }[] = [
   { stage: "seed", name: "semilla", mood: "normal", title: "Empieza como semilla.",
-    body: "Eliges a tu Kipo cuando abres la app: desierto, normal o agua, según cuánto quieras cuidarlo." },
+    body: "Al abrir Kipo eliges tu planta y la siembras. Desde ahí, cómo crece depende de ti." },
   { stage: "sprout", name: "brote", mood: "normal", title: "Registrar es agua.",
-    body: "Cada gasto o ingreso que anotas, a mano o con Apple Pay, es agua para ese día." },
+    body: "Cada día que anotas un gasto o un ingreso, a mano o con Apple Pay, Kipo recibe agua." },
   { stage: "seedling", name: "plántula", mood: "happy", title: "Ir a buen ritmo es sol.",
-    body: "Si tu gasto del mes va dentro de tu límite, Kipo recibe sol." },
+    body: "Si tu gasto del mes va dentro de tu límite, ese día también recibe sol." },
   { stage: "growing", name: "rizo alto", mood: "happy", title: "Pagar a tiempo es abono.",
-    body: "Liquidar tu tarjeta antes de la fecha límite, cobrar o saldar una deuda lo hace crecer más rápido." },
+    body: "Liquidar tu tarjeta antes de la fecha límite, cobrar o saldar una deuda le da un empujón extra." },
   { stage: "bloom", name: "flor", mood: "happy", title: "Y florece.",
-    body: "En flor sigue juntando flores. Si un día lo descuidas, Kipo tiene sed: no se muere, se recupera contigo." },
+    body: "En flor sigue juntando flores. Si lo descuidas, tiene sed, pero no se muere: se recupera contigo." },
 ];
 
 /**
@@ -89,5 +90,81 @@ export function Grow() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ───────────────────────── Elige tu Kipo ───────────────────────── */
+
+const ORDER: KipoStage[] = ["seed", "sprout", "seedling", "growing", "bloom"];
+
+const PLANTS: { plant: KipoPlant; name: string; tag: string; body: string; facts: string[]; tint: string }[] = [
+  { plant: "desert", name: "Kipo de desierto", tag: "Sin presión",
+    body: "Para quien va empezando o no quiere ser tan estricto. Perdona más y florece antes.",
+    facts: ["Tiene sed a los 5 días sin registrar", "Florece en unas 5 semanas", "En flor: flor coral"],
+    tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--peach),transparent_70%)]" },
+  { plant: "normal", name: "Kipo", tag: "Equilibrado",
+    body: "Para crear el hábito sin presión extra. Es el que viene elegido al empezar.",
+    facts: ["Tiene sed a los 3 días sin registrar", "Florece en unas 7 semanas", "En flor: flor lila"],
+    tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--mint),transparent_70%)]" },
+  { plant: "water", name: "Kipo de agua", tag: "Control total",
+    body: "Para quien le gusta llevar todo al día. Pide registrar diario y no pasarte, y da más flores.",
+    facts: ["Tiene sed al segundo día sin registrar", "Florece en unas 8 semanas", "En flor: loto rosa"],
+    tint: "bg-[radial-gradient(120%_80%_at_50%_0%,color-mix(in_srgb,var(--water)_35%,transparent),transparent_70%)]" },
+];
+
+/** Las tres plantas. Al tocar una, le cae agua y crece una etapa, como en la app. */
+export function Plants() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {PLANTS.map((p) => <PlantCard key={p.plant} {...p} />)}
+    </div>
+  );
+}
+
+function PlantCard({ plant, name, tag, body, facts, tint }: (typeof PLANTS)[number]) {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(2);
+  const [drops, setDrops] = useState(0);
+  const stage = ORDER[i];
+  function water() {
+    const next = (i + 1) % ORDER.length;
+    haptic(ORDER[next] === "bloom" ? "success" : "light");
+    setI(next);
+    setDrops((n) => n + 1);
+  }
+  return (
+    <article className="surface relative flex flex-col overflow-hidden rounded-[32px] p-7">
+      <div aria-hidden className={`pointer-events-none absolute inset-0 ${tint}`} />
+      <button type="button" onClick={water} aria-label={`${name}, ${STEPS[i].name}. Tócalo para que crezca.`}
+              className="group relative mx-auto mt-2 block w-40 rounded-[40%] text-ink">
+        <AnimatePresence>
+          {drops > 0 && !reduce && (
+            <motion.span key={drops} aria-hidden className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2"
+                         initial={{ y: -50, opacity: 0 }} animate={{ y: [-50, 20, 14], opacity: [0, 1, 0] }}
+                         transition={{ duration: 0.9, ease: "easeOut" }}>
+              <DropIcon kind={plant === "desert" ? "sun" : "water"} />
+            </motion.span>
+          )}
+        </AnimatePresence>
+        <motion.span key={`k-${drops}`} className="block"
+                     animate={reduce || drops === 0 ? undefined : { y: [0, -10, 0, -3, 0], scaleY: [1, 1.04, 0.95, 1.02, 1] }}
+                     transition={{ duration: 0.7, ease: "easeOut" }}>
+          <Kipo plant={plant} stage={stage} mood={stage === "bloom" ? "happy" : "normal"} className="w-full" title={name} />
+        </motion.span>
+      </button>
+      <p className="relative mt-2 text-center text-sm text-ink-3">{STEPS[i].name} · tócalo</p>
+      <div className="relative mt-6">
+        <p className="text-sm font-semibold text-ink-2">{tag}</p>
+        <h3 className="display mt-1 text-3xl">{name}</h3>
+        <p className="mt-3 text-ink-2">{body}</p>
+        <ul className="mt-5 space-y-2 text-sm">
+          {facts.map((f) => (
+            <li key={f} className="flex items-center gap-2">
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--ink-3)]" />{f}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
   );
 }

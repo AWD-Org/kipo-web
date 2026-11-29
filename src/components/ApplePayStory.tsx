@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { haptic } from "@/lib/haptics";
 import { Kipo } from "./Kipo";
 import { Phone } from "./Phone";
 
 const CAPTIONS = [
-  { title: "Pagas con Apple Pay.", body: "Acercas tu iPhone o tu Apple Watch a la terminal, como siempre." },
-  { title: "Kipo lo anota solo.", body: "En segundos te llega “Anotado en Kipo”, con el monto, el comercio y la moneda en la que pagaste." },
-  { title: "Y ya está en tu mes.", body: "El movimiento aparece en Inicio y tu gasto del mes se actualiza. Tú nada más le pones categoría." },
+  { title: "Pagas como siempre.", body: "Con tu iPhone o tu Apple Watch, en cualquier terminal sin contacto." },
+  { title: "Kipo lo anota en segundos.", body: "Te llega “Anotado en Kipo” con el monto, el comercio y la moneda en que pagaste." },
+  { title: "Tu mes ya está al día.", body: "El pago aparece en Inicio y tu gasto del mes se actualiza. Solo falta ponerle categoría." },
 ];
 
 /**
@@ -47,11 +48,13 @@ export function ApplePayStory() {
       .fromTo(q(".ap-phone"), { x: "38%", y: "6%", rotate: 8, scale: 0.78 }, { x: "-6%", y: "-2%", rotate: -12, scale: 0.78, duration: 1 })
       .to(q(".ap-wave"), { scale: 1.6, autoAlpha: 0, duration: 0.5, stagger: 0.12 }, "-=0.35")
       .to(q(".ap-check"), { scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)" }, "<0.1")
+      .call(() => haptic("success"), undefined, "<")
       .to(q(".ap-terminal-screen"), { backgroundColor: "#34c759", duration: 0.2 }, "<")
       // 2. Zoom al iPhone y cae el aviso de Kipo.
       .to(q(".ap-terminal"), { autoAlpha: 0, x: "-20%", duration: 0.6 }, "+=0.2")
       .to(q(".ap-phone"), { x: "0%", y: "0%", rotate: 0, scale: 1, duration: 0.9 }, "<")
       .to(q(".ap-notice"), { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.4)" })
+      .call(() => haptic("light"), undefined, "<0.2")
       .to({}, { duration: 0.5 })
       // 3. Inicio con el movimiento registrado.
       .to(q(".ap-notice"), { scale: 0.96, autoAlpha: 0, duration: 0.35 })
@@ -82,8 +85,9 @@ export function ApplePayStory() {
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-70" />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-24 sm:px-8 md:grid-cols-12">
         <div className="md:col-span-5">
-          <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Registro automático con Apple Pay.</h2>
-          <ol className="mt-10 space-y-5" aria-label="Cómo funciona">
+          <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Pagas. Kipo lo anota.</h2>
+          <p className="mt-4 max-w-md text-lg text-ink-2">Conecta Apple Pay una vez y cada pago sin contacto se registra solo, en cualquier moneda.</p>
+          <ol className="mt-8 space-y-5" aria-label="Cómo funciona">
             {CAPTIONS.map((c, i) => (
               <li key={c.title} className={`transition-opacity duration-500 ${i === phase ? "opacity-100" : "opacity-40"}`}>
                 <p className="text-xl font-semibold">{c.title}</p>
