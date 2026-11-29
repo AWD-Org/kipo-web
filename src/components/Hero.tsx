@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { Kipo, type KipoMood } from "./Kipo";
-import { DropIcon } from "./KipoPet";
+import { DropIcon, SHIVER, SHIVER_ORIGIN } from "./KipoPet";
 import { Phone } from "./Phone";
 
 /**
@@ -35,7 +35,7 @@ export function HeroVisual() {
 }
 
 const CYCLE: { kind: "water" | "sun"; mood: KipoMood }[] = [
-  { kind: "water", mood: "surprised" },
+  { kind: "water", mood: "happy" },
   { kind: "sun", mood: "happy" },
 ];
 
@@ -71,7 +71,11 @@ function LiveKipo() {
         </AnimatePresence>
         <motion.div key={`jump-${beat}`} animate={reduce || beat === 0 ? undefined : { y: [0, 0, -10, 0, -3, 0], scaleY: [1, 1, 1.05, 0.95, 1.02, 1] }}
                     transition={{ duration: 1.2, times: [0, 0.4, 0.55, 0.7, 0.85, 1] }}>
-          <Kipo stage="sprout" mood={reacting ? step.mood : "happy"} className="w-full" title="Kipo" />
+          <motion.div key={`shiver-${beat}`} style={SHIVER_ORIGIN}
+                      animate={reduce || beat === 0 ? undefined : { rotate: SHIVER.rotate }}
+                      transition={{ ...SHIVER.transition, delay: 1.2 }}>
+            <Kipo stage="sprout" mood={reacting ? step.mood : "happy"} className="w-full" title="Kipo" />
+          </motion.div>
         </motion.div>
       </div>
     </>

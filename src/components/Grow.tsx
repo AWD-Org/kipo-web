@@ -1,16 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { scrollToY } from "./Motion";
 import { Kipo, type KipoPlant, type KipoStage } from "./Kipo";
-import { DropIcon } from "./KipoPet";
+import { DropIcon, SHIVER, SHIVER_ORIGIN } from "./KipoPet";
 
 const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood: "normal" | "happy" }[] = [
   { stage: "seed", name: "semilla", mood: "normal", title: "Empieza como semilla.",
     body: "Al abrir Kipo eliges tu planta y la siembras. Desde ahí, cómo crece depende de ti." },
-  { stage: "sprout", name: "brote", mood: "normal", title: "Registrar es agua.",
+  { stage: "sprout", name: "brote", mood: "happy", title: "Registrar es agua.",
     body: "Cada día que anotas un gasto o un ingreso, a mano o con Apple Pay, Kipo recibe agua." },
   { stage: "seedling", name: "plántula", mood: "happy", title: "Ir a buen ritmo es sol.",
     body: "Si tu gasto del mes va dentro de tu límite, ese día también recibe sol." },
@@ -73,7 +73,11 @@ export function Grow() {
                 <DropIcon kind={index === 1 ? "water" : index === 2 ? "sun" : "leaf"} />
               </motion.span>
             )}
-            <Kipo stage={step.stage} mood={step.mood} className="w-44 text-ink sm:w-64" />
+            {/* Le cayó algo bueno: tiembla de emoción. */}
+            <motion.div style={SHIVER_ORIGIN} animate={index > 0 ? { rotate: SHIVER.rotate } : undefined}
+                        transition={{ ...SHIVER.transition, delay: 0.75 }}>
+              <Kipo stage={step.stage} mood={step.mood} className="w-44 text-ink sm:w-64" />
+            </motion.div>
           </motion.div>
           <div className="mt-6 min-h-32" aria-live="polite">
             <AnimatePresence mode="wait">
@@ -134,12 +138,19 @@ function PlantCard({ plant, name, tag, body, facts, tint }: (typeof PLANTS)[numb
   const reduce = useReducedMotion();
   const [i, setI] = useState(2);
   const [drops, setDrops] = useState(0);
+  const [happy, setHappy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const stage = ORDER[i];
   function water() {
     const next = (i + 1) % ORDER.length;
     haptic(ORDER[next] === "bloom" ? "success" : "light");
     setI(next);
     setDrops((n) => n + 1);
+    // Le cayó agua o sol: se pone contento un rato y luego vuelve a su cara.
+    setHappy(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHappy(false), 1800);
   }
   return (
     <article className="surface relative flex flex-col overflow-hidden rounded-[32px] p-7">
@@ -158,7 +169,11 @@ function PlantCard({ plant, name, tag, body, facts, tint }: (typeof PLANTS)[numb
         <motion.span key={`k-${drops}`} className="block"
                      animate={reduce || drops === 0 ? undefined : { y: [0, -10, 0, -3, 0], scaleY: [1, 1.04, 0.95, 1.02, 1] }}
                      transition={{ duration: 0.7, ease: "easeOut" }}>
-          <Kipo plant={plant} stage={stage} mood={stage === "bloom" ? "happy" : "normal"} className="w-full" title={name} />
+          <motion.span className="block" style={SHIVER_ORIGIN}
+                       animate={reduce || drops === 0 ? undefined : { rotate: SHIVER.rotate }}
+                       transition={{ ...SHIVER.transition, delay: 0.7 }}>
+            <Kipo plant={plant} stage={stage} mood={happy || stage === "bloom" ? "happy" : "normal"} className="w-full" title={name} />
+          </motion.span>
         </motion.span>
       </button>
       <p className="relative mt-2 text-center text-sm text-ink-3">{STEPS[i].name} · tócalo</p>

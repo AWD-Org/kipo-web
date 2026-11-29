@@ -8,6 +8,17 @@ import { Kipo, type KipoMood, type KipoStage } from "./Kipo";
 type Drop = { id: number; kind: "water" | "sun" | "leaf" };
 
 /**
+ * Temblor de emoción, igual que en la app: giros cortos desde la base que se apagan.
+ * Va después del brinco cuando a Kipo le cae algo bueno (nunca se sorprende).
+ */
+export const SHIVER = {
+  rotate: [0, -4, 4, -3.5, 3.5, -2.5, 2.5, -1.2, 0],
+  transition: { duration: 0.4, ease: "linear" as const },
+};
+/** Para que el giro salga desde la base de Kipo. */
+export const SHIVER_ORIGIN = { originX: 0.5, originY: 1 };
+
+/**
  * Kipo de mascota: sus ojos siguen al cursor, al pasar encima te mira atento y al tocarlo brinca
  * y le cae algo encima (agua, sol u hoja), como sus reacciones en la app.
  */
@@ -45,7 +56,8 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
     const id = Date.now();
     setDrops((d) => [...d, { id, kind }]);
     setJumps((n) => n + 1);
-    setMood(kind === "water" ? "surprised" : kind === "sun" ? "happy" : "wink");
+    // Todo lo que le cae lo hace crecer: se pone contento.
+    setMood("happy");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMood(null), 1600);
     setTimeout(() => setDrops((d) => d.filter((x) => x.id !== id)), 1200);
@@ -69,7 +81,11 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
       <motion.span key={jumps} className="block"
                    animate={reduce ? undefined : { y: [0, -18, 0, -6, 0], scaleY: [1, 1.04, 0.94, 1.02, 1] }}
                    transition={{ duration: 0.7, ease: "easeOut" }}>
-        <Kipo stage={stage} mood={shown} look={look} className="w-full" />
+        <motion.span className="block" style={SHIVER_ORIGIN}
+                     animate={reduce || jumps === 0 ? undefined : { rotate: SHIVER.rotate }}
+                     transition={{ ...SHIVER.transition, delay: 0.7 }}>
+          <Kipo stage={stage} mood={shown} look={look} className="w-full" />
+        </motion.span>
       </motion.span>
     </button>
   );
