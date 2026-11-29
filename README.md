@@ -11,4 +11,4 @@ npm install
 npm run dev
 ```
 
-Datos por confirmar en `src/lib/site.ts`: correo de contacto, dominio final y enlace de la App Store.
+Datos por confirmar en `src/lib/site.ts`: dominio final y enlace de la App Store.
