@@ -56,7 +56,7 @@ export function ThemeToggle() {
 }
 
 /** Script que corre antes de pintar: evita el destello del tema equivocado. */
-export const themeScript = `try{var t=localStorage.getItem("kipo-theme");if(!t){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+export const themeScript = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("kipo-theme");if(!t){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export function Header() {
   // Transparente sobre el mesh; al bajar, una franja de vidrio para que nada se encime.
@@ -94,7 +94,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="mx-auto max-w-6xl px-4 pb-10 text-xs text-ink-3 sm:px-8">
-        © 2026 {site.company} · Desarrollado por AMOXTLI® · iPhone y Apple Pay son marcas de Apple Inc.
+        © 2026 {site.company} · Desarrollado por AMOXTLI®
       </p>
     </footer>
   );
@@ -111,7 +111,7 @@ export function AppStoreButton({ size = "lg" }: { size?: "lg" | "md" }) {
       <span className="font-semibold">{site.appStoreUrl ? "Descargar en la App Store" : "Muy pronto en la App Store"}</span>
     </>
   );
-  const cls = `inline-flex items-center gap-2.5 rounded-full bg-brand text-on-brand transition-transform active:scale-[0.97] ${pad}`;
+  const cls = `lift inline-flex items-center gap-2.5 rounded-full bg-brand text-on-brand ${pad}`;
   return site.appStoreUrl
     ? <a href={site.appStoreUrl} className={cls}>{content}</a>
     : <span className={cls} aria-disabled="true">{content}</span>;

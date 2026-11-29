@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 
 /** Etapas de Kipo (normal), igual que en la app: semilla → brote → plántula → rizo alto → flor. */
 export type KipoStage = "seed" | "sprout" | "seedling" | "growing" | "bloom";
-export type KipoMood = "normal" | "attentive" | "happy";
+export type KipoMood = "normal" | "attentive" | "happy" | "surprised" | "wink";
 
 const STAGES: KipoStage[] = ["seed", "sprout", "seedling", "growing", "bloom"];
 const atLeast = (stage: KipoStage, min: KipoStage) => STAGES.indexOf(stage) >= STAGES.indexOf(min);
@@ -30,13 +30,17 @@ type Props = SVGProps<SVGSVGElement> & {
   /** Grosor del trazo en el lienzo de 100: 3.2 como en la app. */
   weight?: number;
   animated?: boolean;
+  /** Hacia dónde mira (−1 a 1 en cada eje): los ojos se mueven un poco. */
+  look?: { x: number; y: number };
   title?: string;
 };
 
 /** Kipo: un arco de un solo trazo con dos ojos y su planta arriba. Toma el color del texto. */
 export function Kipo({ stage = "sprout", mood = "normal", weight = 3.2, animated = true,
-                       title = "Kipo", ...rest }: Props) {
-  const eyes = mood === "attentive" ? [[45, 73], [59, 73]] : [[43, 76], [57, 76]];
+                       look = { x: 0, y: 0 }, title = "Kipo", ...rest }: Props) {
+  const base = mood === "attentive" ? [[45, 73], [59, 73]] : [[43, 76], [57, 76]];
+  const dx = look.x * 2.6;
+  const dy = look.y * 1.8;
   return (
     <svg viewBox="12 14 76 76" fill="none" stroke="currentColor" strokeWidth={weight}
          strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={title} {...rest}>
@@ -49,16 +53,31 @@ export function Kipo({ stage = "sprout", mood = "normal", weight = 3.2, animated
             {PETALS.map((p) => <circle key={`${p.cx}`} cx={p.cx} cy={p.cy} r={3.1} />)}
           </g>
         )}
-        {mood === "happy" ? (
-          <g>
-            <path d="M39.5 77.5 Q43 72.5 46.5 77.5" />
-            <path d="M53.5 77.5 Q57 72.5 60.5 77.5" />
-          </g>
-        ) : (
-          <g className={animated ? "kipo-blink" : undefined} fill="currentColor" stroke="none">
-            {eyes.map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r={2.5} />)}
-          </g>
-        )}
+        <g style={{ transform: `translate(${dx}px, ${dy}px)`, transition: "transform 0.18s ease-out" }}>
+          {mood === "happy" && (
+            <>
+              <path d="M39.5 77.5 Q43 72.5 46.5 77.5" />
+              <path d="M53.5 77.5 Q57 72.5 60.5 77.5" />
+            </>
+          )}
+          {mood === "wink" && (
+            <>
+              <circle cx={43} cy={76} r={2.5} fill="currentColor" stroke="none" />
+              <path d="M53.5 77.5 Q57 72.5 60.5 77.5" />
+            </>
+          )}
+          {mood === "surprised" && (
+            <>
+              <circle cx={43} cy={76} r={3.4} />
+              <circle cx={57} cy={76} r={3.4} />
+            </>
+          )}
+          {(mood === "normal" || mood === "attentive") && (
+            <g className={animated ? "kipo-blink" : undefined} fill="currentColor" stroke="none">
+              {base.map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r={2.5} />)}
+            </g>
+          )}
+        </g>
       </g>
     </svg>
   );

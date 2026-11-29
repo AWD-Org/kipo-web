@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useRef, useState } from "react";
 import { Kipo, type KipoStage } from "./Kipo";
+import { DropIcon } from "./KipoPet";
 
 const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood: "normal" | "happy" }[] = [
   { stage: "seed", name: "semilla", mood: "normal", title: "Empieza como semilla.",
@@ -72,8 +73,16 @@ export function Grow() {
             </ol>
           </div>
           <div className="order-1 flex justify-center md:order-2">
-            <motion.div key={step.stage} initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
+            <motion.div key={step.stage} className="relative" initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
                         transition={{ type: "spring", stiffness: 200, damping: 14 }}>
+              {/* Lo que cae sobre Kipo en cada etapa: agua, sol u hoja, como en la app. */}
+              {index > 0 && (
+                <motion.span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2"
+                             initial={{ y: -80, opacity: 0 }} animate={{ y: [-80, 40, 30], opacity: [0, 1, 0] }}
+                             transition={{ duration: 1.2, ease: "easeOut" }}>
+                  <DropIcon kind={index === 1 ? "water" : index === 2 ? "sun" : "leaf"} />
+                </motion.span>
+              )}
               <Kipo stage={step.stage} mood={step.mood} className="w-56 text-ink sm:w-96" />
             </motion.div>
           </div>
