@@ -8,12 +8,17 @@ import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from "@
 export function SmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
+    // lerp más alto = responde más rápido a la rueda, sin sentirse pegajoso.
+    const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, wheelMultiplier: 1.05 });
     lenis.on("scroll", ScrollTrigger.update);
+    // Las imágenes y la fuente cambian alturas: recalcula los pines cuando todo cargó.
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+    document.fonts?.ready.then(refresh);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    return () => { gsap.ticker.remove(tick); window.removeEventListener("load", refresh); lenis.destroy(); };
   }, []);
   return null;
 }
@@ -33,8 +38,8 @@ export function SplitReveal({ as = "h2", className = "", children }: {
     const split = SplitText.create(el, { type: "words", mask: "words", wordsClass: "split-word" });
     el.style.visibility = "visible";
     gsap.from(split.words, {
-      yPercent: 110, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.06,
-      scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      yPercent: 110, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.04,
+      scrollTrigger: { trigger: el, start: "top 92%", once: true },
     });
     return () => split.revert();
   }, { scope: ref });
@@ -52,8 +57,8 @@ export function Rise({ children, className = "", stagger = false, delay = 0 }: {
     if (!el || prefersReducedMotion()) return;
     const targets = stagger ? Array.from(el.children) : el;
     gsap.from(targets, {
-      y: 48, opacity: 0, duration: 1, ease: "expo.out", delay, stagger: stagger ? 0.12 : 0,
-      scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      y: 28, opacity: 0, duration: 0.7, ease: "expo.out", delay, stagger: stagger ? 0.07 : 0,
+      scrollTrigger: { trigger: el, start: "top 92%", once: true },
     });
   }, { scope: ref });
   return <div ref={ref} className={className}>{children}</div>;

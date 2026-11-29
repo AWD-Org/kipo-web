@@ -24,7 +24,7 @@ export function HeroVisual() {
   }, { scope: ref });
 
   return (
-    <div ref={ref} className="relative mx-auto w-[min(66vw,320px)]">
+    <div ref={ref} className="relative mx-auto w-[min(66vw,320px)] md:w-full md:max-w-[320px]">
       <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 80, rotate: -6 }, animate: { opacity: 1, y: 0, rotate: 0 },
                                         transition: { type: "spring", stiffness: 70, damping: 16, delay: 0.15 } })}>
         <Phone light="/screens/home-light-nokipo.jpg" dark="/screens/home-dark-nokipo.jpg" priority overlay={<LiveKipo />}

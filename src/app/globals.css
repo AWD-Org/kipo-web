@@ -6,7 +6,7 @@
   --bg: #ffffff;
   --ink: #1c1c1e;
   --ink-2: rgb(28 28 30 / 0.68);
-  --ink-3: rgb(28 28 30 / 0.55);
+  --ink-3: rgb(28 28 30 / 0.62);
   --surface: rgb(242 242 247 / 0.8);
   --brand: #1c1c1e;
   --on-brand: #ffffff;
@@ -99,24 +99,15 @@ body {
 /* Títulos de sección: sin palabras solas al final de una línea. */
 h1, h2, h3 { text-wrap: balance; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mesh {
-    animation: mesh-drift 18s ease-in-out infinite alternate;
-    background-size: 120% 120%;
-  }
-}
-
-@keyframes mesh-drift {
-  from { background-position: 0% 0%; }
-  to { background-position: 100% 60%; }
-}
+/* El mesh va quieto a propósito: animarlo (con transform o background-position) costaba
+   ~3.6 s de bloqueo en Lighthouse móvil por rasterizar capas enormes con máscara. */
 
 /* Vidrio de lo que flota sobre el mesh: relleno translúcido, reflejo arriba y borde claro. */
 .glass {
   position: relative;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
 }
 .glass::before {
   content: "";

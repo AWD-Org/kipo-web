@@ -69,7 +69,7 @@ export function ApplePayStory() {
     // Escritorio: la sección se queda fija y el scroll avanza la historia.
     mm.add("(min-width: 768px)", () => {
       const tl = build();
-      ScrollTrigger.create({ trigger: root, start: "top top", end: "+=260%", pin: true, scrub: 0.8, animation: tl,
+      ScrollTrigger.create({ trigger: root, start: "top top", end: "+=150%", pin: true, scrub: 0.35, anticipatePin: 1, animation: tl,
                             onUpdate: (self) => phaseOf(self.progress) });
     });
     // Celular: se reproduce sola al llegar.

@@ -47,7 +47,7 @@ export function Grow() {
 
   const step = STEPS[index];
   return (
-    <div ref={ref} style={{ height: `${STEPS.length * 85}vh` }} className="relative">
+    <div ref={ref} style={{ height: `${STEPS.length * 55}vh` }} className="relative">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-80" />
         <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-4 text-center sm:px-8">

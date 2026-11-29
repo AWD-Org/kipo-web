@@ -71,7 +71,7 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? "bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-xl backdrop-saturate-150" : ""}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? "bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-md backdrop-saturate-150" : ""}`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
         <Link href="/" className="rounded-full text-[28px]" aria-label="Kipo, inicio">
           <Wordmark />
@@ -96,7 +96,7 @@ export function Footer() {
           <a className="rounded hover:text-ink" href={`mailto:${site.email}`}>{site.email}</a>
         </nav>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-10 text-xs text-ink-3 sm:px-8">
+      <p className="mx-auto max-w-6xl px-4 pb-10 text-xs text-ink-2 sm:px-8">
         © 2026 {site.company} · Desarrollado por AMOXTLI®
       </p>
     </footer>
@@ -128,7 +128,7 @@ export function AppStoreButton({ size = "lg" }: { size?: "lg" | "md" }) {
   if (site.appStoreUrl) return <a href={site.appStoreUrl} onClick={() => haptic("medium")} className={cls}>{content}</a>;
   // Todavía no está publicada: al tocarlo responde con un empujón, un háptico y "Ya casi está lista".
   return (
-    <motion.button type="button" className={cls} aria-label="Kipo llega muy pronto a la App Store"
+    <motion.button type="button" className={cls}
                    whileTap={{ scale: 0.95 }}
                    animate={soon ? { x: [0, -5, 5, -3, 3, 0] } : undefined} key={soon}
                    transition={{ duration: 0.4 }}

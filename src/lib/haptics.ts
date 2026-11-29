@@ -45,6 +45,8 @@ const isIOS = () =>
 
 export function haptic(kind: HapticKind = "light") {
   if (typeof window === "undefined") return;
+  // Antes del primer toque el navegador bloquea la vibración y lo reporta como error en consola.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     if (typeof navigator.vibrate === "function" && !isIOS()) {
       navigator.vibrate(VIBRATE[kind]);
