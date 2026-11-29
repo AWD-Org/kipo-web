@@ -5,30 +5,38 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import type { PointerEvent, ReactNode } from "react";
 
 type Props = {
-  light: string;
+  /** Captura de la app (claro y, si hay, oscuro). Sin `light`, la pantalla es `screen`. */
+  light?: string;
   dark?: string;
-  alt: string;
+  alt?: string;
+  /** Pantalla hecha a mano (en vez de una captura). */
+  screen?: ReactNode;
+  /** Algo encima de la pantalla, en porcentajes de la captura (aros, animaciones). */
+  overlay?: ReactNode;
   /** Giro de reposo en grados: el iPhone se ve de lado, en 3D. */
   rest?: { x: number; y: number };
+  /** Se inclina con el puntero. */
+  tilt?: boolean;
   priority?: boolean;
   className?: string;
-  children?: ReactNode;
 };
 
 /**
  * iPhone con una captura real de Kipo, en perspectiva. Se inclina con el puntero y regresa con
  * un spring. El marco es CSS: bisel grafito, canto con grosor y un reflejo diagonal.
  */
-export function Phone({ light, dark, alt, rest = { x: 6, y: -16 }, priority, className = "", children }: Props) {
+export function Phone({ light, dark, alt = "", screen, overlay, rest = { x: 6, y: -16 }, tilt = true,
+                        priority, className = "" }: Props) {
   const reduce = useReducedMotion();
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const spring = { stiffness: 120, damping: 18, mass: 0.6 };
   const rotateY = useSpring(useTransform(px, (v) => rest.y + v * 14), spring);
   const rotateX = useSpring(useTransform(py, (v) => rest.x - v * 10), spring);
+  const still = reduce || !tilt;
 
   function onMove(e: PointerEvent<HTMLDivElement>) {
-    if (reduce || e.pointerType === "touch") return;
+    if (still || e.pointerType === "touch") return;
     const r = e.currentTarget.getBoundingClientRect();
     px.set((e.clientX - r.left) / r.width - 0.5);
     py.set((e.clientY - r.top) / r.height - 0.5);
@@ -37,7 +45,7 @@ export function Phone({ light, dark, alt, rest = { x: 6, y: -16 }, priority, cla
   return (
     <div className={`[perspective:1800px] ${className}`} onPointerMove={onMove}
          onPointerLeave={() => { px.set(0); py.set(0); }}>
-      <motion.div style={{ rotateX: reduce ? rest.x : rotateX, rotateY: reduce ? rest.y : rotateY,
+      <motion.div style={{ rotateX: still ? rest.x : rotateX, rotateY: still ? rest.y : rotateY,
                            transformStyle: "preserve-3d" }}
                   className="relative mx-auto aspect-[1320/2868] w-full">
         {/* Canto: capas detrás que dan grosor al girar. */}
@@ -47,18 +55,32 @@ export function Phone({ light, dark, alt, rest = { x: 6, y: -16 }, priority, cla
         ))}
         <div className="absolute inset-0 rounded-[15%/7%] bg-[#1c1c1e] p-[3.2%] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45),0_18px_36px_-18px_rgb(0_0_0/0.35)] ring-1 ring-white/10">
           <div className="relative h-full w-full overflow-hidden rounded-[12.5%/5.8%] bg-black">
-            <Image src={light} alt={alt} fill priority={priority} sizes="(max-width: 768px) 70vw, 380px"
-                   className={dark ? "object-cover [[data-theme=dark]_&]:opacity-0" : "object-cover"} />
-            {dark && (
-              <Image src={dark} alt="" aria-hidden fill sizes="(max-width: 768px) 70vw, 380px"
-                     className="object-cover opacity-0 [[data-theme=dark]_&]:opacity-100" />
-            )}
+            {light ? (
+              <>
+                <Image src={light} alt={alt} fill priority={priority} sizes="(max-width: 768px) 70vw, 380px"
+                       className={dark ? "object-cover [[data-theme=dark]_&]:opacity-0" : "object-cover"} />
+                {dark && (
+                  <Image src={dark} alt="" aria-hidden fill sizes="(max-width: 768px) 70vw, 380px"
+                         className="object-cover opacity-0 [[data-theme=dark]_&]:opacity-100" />
+                )}
+              </>
+            ) : screen}
+            {overlay}
             {/* Reflejo del vidrio. */}
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.22)_0%,transparent_32%,transparent_70%,rgb(255_255_255/0.06)_100%)]" />
           </div>
         </div>
-        {children}
       </motion.div>
     </div>
+  );
+}
+
+/** Marca una zona de la captura con un aro de vidrio. Valores en % del ancho y alto de la pantalla. */
+export function Spot({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <motion.span aria-hidden className="pointer-events-none absolute rounded-full border-2 border-[var(--ink)] shadow-[0_0_0_5px_color-mix(in_srgb,var(--lilac)_65%,transparent)]"
+                 initial={false}
+                 animate={{ left: `${x - w / 2}%`, top: `${y - h / 2}%`, width: `${w}%`, height: `${h}%` }}
+                 transition={{ type: "spring", stiffness: 170, damping: 22 }} />
   );
 }
