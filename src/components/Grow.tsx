@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { scrollToY } from "./Motion";
 import { Kipo, type KipoPlant, type KipoStage } from "./Kipo";
-import { DropIcon, SHIVER, SHIVER_ORIGIN } from "./KipoPet";
+import { CELEBRATION_ORIGIN, CELEBRATIONS, celebrationFor, DropIcon } from "./KipoPet";
 
 const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood: "normal" | "happy" }[] = [
   { stage: "seed", name: "semilla", mood: "normal", title: "Empieza como semilla.",
@@ -57,6 +57,7 @@ export function Grow() {
   }
 
   const step = STEPS[index];
+  const dropKind = index === 1 ? "water" : index === 2 ? "sun" : "leaf";
   return (
     <div ref={ref} style={{ height: `${STEPS.length * 55}vh` }} className="relative">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
@@ -70,12 +71,12 @@ export function Grow() {
               <motion.span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2"
                            initial={{ y: -80, opacity: 0 }} animate={{ y: [-80, 40, 30], opacity: [0, 1, 0] }}
                            transition={{ duration: 1.2, ease: "easeOut" }}>
-                <DropIcon kind={index === 1 ? "water" : index === 2 ? "sun" : "leaf"} />
+                <DropIcon kind={dropKind} />
               </motion.span>
             )}
-            {/* Le cayó algo bueno: tiembla de emoción. */}
-            <motion.div style={SHIVER_ORIGIN} animate={index > 0 ? { rotate: SHIVER.rotate } : undefined}
-                        transition={{ ...SHIVER.transition, delay: 0.75 }}>
+            {/* Le cayó algo bueno y lo festeja: agua → trago, sol → temblor, hoja → estirón. */}
+            <motion.div style={CELEBRATION_ORIGIN} animate={index > 0 ? CELEBRATIONS[celebrationFor(dropKind)].animate : undefined}
+                        transition={{ ...CELEBRATIONS[celebrationFor(dropKind)].transition, delay: 0.75 }}>
               <Kipo stage={step.stage} mood={step.mood} className="w-44 text-ink sm:w-64" />
             </motion.div>
           </motion.div>
@@ -142,6 +143,8 @@ function PlantCard({ plant, name, tag, body, facts, tint }: (typeof PLANTS)[numb
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const stage = ORDER[i];
+  // Al desierto le cae sol; a las demás, agua.
+  const gift = plant === "desert" ? "sun" : "water";
   function water() {
     const next = (i + 1) % ORDER.length;
     haptic(ORDER[next] === "bloom" ? "success" : "light");
@@ -162,16 +165,16 @@ function PlantCard({ plant, name, tag, body, facts, tint }: (typeof PLANTS)[numb
             <motion.span key={drops} aria-hidden className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2"
                          initial={{ y: -50, opacity: 0 }} animate={{ y: [-50, 20, 14], opacity: [0, 1, 0] }}
                          transition={{ duration: 0.9, ease: "easeOut" }}>
-              <DropIcon kind={plant === "desert" ? "sun" : "water"} />
+              <DropIcon kind={gift} />
             </motion.span>
           )}
         </AnimatePresence>
         <motion.span key={`k-${drops}`} className="block"
                      animate={reduce || drops === 0 ? undefined : { y: [0, -10, 0, -3, 0], scaleY: [1, 1.04, 0.95, 1.02, 1] }}
                      transition={{ duration: 0.7, ease: "easeOut" }}>
-          <motion.span className="block" style={SHIVER_ORIGIN}
-                       animate={reduce || drops === 0 ? undefined : { rotate: SHIVER.rotate }}
-                       transition={{ ...SHIVER.transition, delay: 0.7 }}>
+          <motion.span className="block" style={CELEBRATION_ORIGIN}
+                       animate={reduce || drops === 0 ? undefined : CELEBRATIONS[celebrationFor(gift)].animate}
+                       transition={{ ...CELEBRATIONS[celebrationFor(gift)].transition, delay: 0.5 }}>
             <Kipo plant={plant} stage={stage} mood={happy || stage === "bloom" ? "happy" : "normal"} className="w-full" title={name} />
           </motion.span>
         </motion.span>

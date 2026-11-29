@@ -8,15 +8,22 @@ import { Kipo, type KipoMood, type KipoStage } from "./Kipo";
 type Drop = { id: number; kind: "water" | "sun" | "leaf" };
 
 /**
- * Temblor de emoción, igual que en la app: giros cortos desde la base que se apagan.
- * Va después del brinco cuando a Kipo le cae algo bueno (nunca se sorprende).
+ * Cómo festeja Kipo lo que le cae, igual que en la app (nunca se sorprende):
+ * agua → se la toma de un trago, sol → tiembla de emoción, hoja (abono) → se estira con el empujón.
  */
-export const SHIVER = {
-  rotate: [0, -4, 4, -3.5, 3.5, -2.5, 2.5, -1.2, 0],
-  transition: { duration: 0.4, ease: "linear" as const },
+export type Celebration = "gulp" | "shiver" | "spurt";
+export const celebrationFor = (kind: Drop["kind"]): Celebration =>
+  kind === "water" ? "gulp" : kind === "sun" ? "shiver" : "spurt";
+export const CELEBRATIONS = {
+  gulp: { animate: { scaleY: [1, 0.86, 1.08, 0.97, 1], scaleX: [1, 1.1, 0.95, 1.02, 1] },
+          transition: { duration: 0.48, ease: "easeInOut" as const } },
+  shiver: { animate: { rotate: [0, -4, 4, -3.5, 3.5, -2.5, 2.5, -1.2, 0] },
+            transition: { duration: 0.4, ease: "linear" as const } },
+  spurt: { animate: { scaleY: [1, 1.14, 1.14, 0.96, 1], scaleX: [1, 0.94, 0.94, 1.03, 1] },
+           transition: { duration: 0.65, times: [0, 0.34, 0.57, 0.75, 1], ease: "easeOut" as const } },
 };
-/** Para que el giro salga desde la base de Kipo. */
-export const SHIVER_ORIGIN = { originX: 0.5, originY: 1 };
+/** Todo el festejo sale desde la base de Kipo. */
+export const CELEBRATION_ORIGIN = { originX: 0.5, originY: 1 };
 
 /**
  * Kipo de mascota: sus ojos siguen al cursor, al pasar encima te mira atento y al tocarlo brinca
@@ -32,6 +39,7 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
   const [mood, setMood] = useState<KipoMood | null>(null);
   const [drops, setDrops] = useState<Drop[]>([]);
   const [jumps, setJumps] = useState(0);
+  const [last, setLast] = useState<Drop["kind"]>("water");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -56,8 +64,9 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
     const id = Date.now();
     setDrops((d) => [...d, { id, kind }]);
     setJumps((n) => n + 1);
-    // Todo lo que le cae lo hace crecer: se pone contento.
+    // Todo lo que le cae lo hace crecer: se pone contento y lo festeja a su manera.
     setMood("happy");
+    setLast(kind);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMood(null), 1600);
     setTimeout(() => setDrops((d) => d.filter((x) => x.id !== id)), 1200);
@@ -78,12 +87,13 @@ export function KipoPet({ stage = "seedling", className = "", label = "Kipo. Tó
           </motion.span>
         ))}
       </AnimatePresence>
+      {/* Solo con el sol brinca antes de temblar; el trago y el estirón ya son el gesto. */}
       <motion.span key={jumps} className="block"
-                   animate={reduce ? undefined : { y: [0, -18, 0, -6, 0], scaleY: [1, 1.04, 0.94, 1.02, 1] }}
+                   animate={reduce || jumps === 0 || celebrationFor(last) !== "shiver" ? undefined : { y: [0, -18, 0, -6, 0], scaleY: [1, 1.04, 0.94, 1.02, 1] }}
                    transition={{ duration: 0.7, ease: "easeOut" }}>
-        <motion.span className="block" style={SHIVER_ORIGIN}
-                     animate={reduce || jumps === 0 ? undefined : { rotate: SHIVER.rotate }}
-                     transition={{ ...SHIVER.transition, delay: 0.7 }}>
+        <motion.span className="block" style={CELEBRATION_ORIGIN}
+                     animate={reduce || jumps === 0 ? undefined : CELEBRATIONS[celebrationFor(last)].animate}
+                     transition={{ ...CELEBRATIONS[celebrationFor(last)].transition, delay: celebrationFor(last) === "shiver" ? 0.7 : 0.45 }}>
           <Kipo stage={stage} mood={shown} look={look} className="w-full" />
         </motion.span>
       </motion.span>

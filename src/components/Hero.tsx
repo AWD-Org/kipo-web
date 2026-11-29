@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { Kipo, type KipoMood } from "./Kipo";
-import { DropIcon, SHIVER, SHIVER_ORIGIN } from "./KipoPet";
+import { CELEBRATION_ORIGIN, CELEBRATIONS, celebrationFor, DropIcon } from "./KipoPet";
 import { Phone } from "./Phone";
 
 /**
@@ -69,11 +69,12 @@ function LiveKipo() {
             </motion.span>
           )}
         </AnimatePresence>
-        <motion.div key={`jump-${beat}`} animate={reduce || beat === 0 ? undefined : { y: [0, 0, -10, 0, -3, 0], scaleY: [1, 1, 1.05, 0.95, 1.02, 1] }}
+        {/* Con el sol brinca y tiembla; con el agua se la toma de un trago. */}
+        <motion.div key={`jump-${beat}`} animate={reduce || beat === 0 || step.kind !== "sun" ? undefined : { y: [0, 0, -10, 0, -3, 0], scaleY: [1, 1, 1.05, 0.95, 1.02, 1] }}
                     transition={{ duration: 1.2, times: [0, 0.4, 0.55, 0.7, 0.85, 1] }}>
-          <motion.div key={`shiver-${beat}`} style={SHIVER_ORIGIN}
-                      animate={reduce || beat === 0 ? undefined : { rotate: SHIVER.rotate }}
-                      transition={{ ...SHIVER.transition, delay: 1.2 }}>
+          <motion.div key={`party-${beat}`} style={CELEBRATION_ORIGIN}
+                      animate={reduce || beat === 0 ? undefined : CELEBRATIONS[celebrationFor(step.kind)].animate}
+                      transition={{ ...CELEBRATIONS[celebrationFor(step.kind)].transition, delay: step.kind === "sun" ? 1.2 : 0.6 }}>
             <Kipo stage="sprout" mood={reacting ? step.mood : "happy"} className="w-full" title="Kipo" />
           </motion.div>
         </motion.div>
