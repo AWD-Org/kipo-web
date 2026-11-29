@@ -3,298 +3,274 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { haptic } from "@/lib/haptics";
-import { Phone } from "./Phone";
 
-type Feature = { key: string; name: string; title: string; body: string; screen: ReactNode; label: string };
+/**
+ * Avanza por una lista de momentos (en ms desde que empieza) y devuelve cuántos ya pasaron.
+ * Arranca al entrar en pantalla y otra vez cada que cambia `run` (al pasar el cursor).
+ * Con Reducir movimiento salta directo al final.
+ */
+function useTimeline(times: number[], go: boolean, run: number) {
+  const reduce = useReducedMotion();
+  const [done, setDone] = useState(0);
+  useEffect(() => {
+    if (!go || reduce) return;
+    // Empieza de cero y marca cada momento al llegar.
+    const ids = [setTimeout(() => setDone(0), 0), ...times.map((t, i) => setTimeout(() => setDone(i + 1), t))];
+    return () => ids.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `times` es fijo por bloque.
+  }, [go, run, reduce]);
+  return reduce && go ? times.length : done;
+}
 
-/** Una captura real de la app, clara y oscura. */
-function Shot({ light, dark }: { light: string; dark?: string }) {
+type Visual = (go: boolean, run: number) => ReactNode;
+
+/** Un bloque del bento: la animación arriba, título y una línea abajo. Al pasar el cursor se repite. */
+function Tile({ title, body, className = "", visual }: { title: string; body: string; className?: string; visual: Visual }) {
+  const ref = useRef<HTMLElement>(null);
+  const go = useInView(ref, { once: true, amount: 0.5 });
+  const [run, setRun] = useState(0);
   return (
-    <>
-      <Image src={light} alt="" fill sizes="(max-width: 768px) 70vw, 320px"
-             className={dark ? "object-cover [[data-theme=dark]_&]:opacity-0" : "object-cover"} />
-      {dark && <Image src={dark} alt="" fill sizes="(max-width: 768px) 70vw, 320px" className="object-cover opacity-0 [[data-theme=dark]_&]:opacity-100" />}
-    </>
+    <article ref={ref} onPointerEnter={(e) => { if (e.pointerType === "mouse") setRun((n) => n + 1); }}
+             className={`surface group relative flex min-h-[188px] flex-col overflow-hidden rounded-[28px] p-5 md:p-4 transition-transform duration-300 hover:-translate-y-0.5 ${className}`}>
+      <div aria-hidden className="relative flex min-h-0 flex-1 items-center justify-center">{visual(go, run)}</div>
+      <div className="relative mt-3">
+        <h3 className="text-lg font-semibold leading-tight">{title}</h3>
+        <p className="mt-1 text-sm text-ink-2">{body}</p>
+      </div>
+    </article>
   );
 }
 
-/** Pantalla dibujada con los tokens de Kipo, para lo que no tiene captura. */
-function Drawn({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="absolute inset-0 bg-[var(--bg)] text-ink">
-      <div aria-hidden className="mesh absolute inset-x-0 top-0 h-[55%] opacity-80" />
-      <div className="relative flex h-full flex-col px-[7%] pt-[20%]">
-        <p className="display text-[22px] leading-none">{title}</p>
-        <div className="mt-[10%] flex-1">{children}</div>
-      </div>
-    </div>
-  );
+const chip = "bg-[color-mix(in_srgb,var(--ink)_7%,transparent)]";
+const ease = [0.2, 0.8, 0.2, 1] as const;
+
+/* ── Registrar: el teclado escribe 289.50, se toca comida y se guarda. ── */
+const TYPED = ["2", "8", "9", ".", "5", "0"];
+const CATS = [
+  { n: "súper", c: "#34c759", d: "M3 4h2l2 11h11l2-8H6m3 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" },
+  { n: "compras", c: "#ff2d55", d: "M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0" },
+  { n: "comida", c: "#ff9500", d: "M8 3v8m3-8v8M8 11a3 3 0 0 0 3 0m-1.5 0v10M16 3c-1.5 2-2 5 0 8v10" },
+  { n: "salidas", c: "#af52de", d: "M8 21h8M12 15v6M6 3h12l-6 9-6-9Z" },
+];
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
+
+function RegisterVisual(go: boolean, run: number) {
+  return <Register go={go} run={run} />;
 }
-
-const money = "font-semibold tabular-nums";
-
-function LimitsScreen() {
-  const rings = [
-    { n: "comida", p: 0.62, c: "#ff9500" }, { n: "súper", p: 0.86, c: "#34c759" },
-    { n: "salidas", p: 0.34, c: "#af52de" }, { n: "transporte", p: 1.08, c: "#007aff" },
-  ];
-  const r = 22, len = 2 * Math.PI * r;
+function Register({ go, run }: { go: boolean; run: number }) {
+  const t = useTimeline([400, 650, 900, 1150, 1400, 1650, 2200, 2800, 3300], go, run);
+  const typed = TYPED.slice(0, Math.min(t, TYPED.length)).join("");
+  const [whole, cents] = typed.split(".");
+  const picked = t >= 7, saved = t >= 8, listo = t >= 9;
+  const pressed = t > 0 && t <= TYPED.length ? TYPED[t - 1] : null;
   return (
-    <Drawn title="Límites">
-      <div className="glass rounded-[18px] p-3">
-        <div className="flex justify-between text-[10px] text-ink-2"><span>noviembre</span><span>MXN 6,957 de 9,000</span></div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]">
-          <motion.div className="h-full rounded-full bg-[var(--ink)]" initial={{ width: 0 }} animate={{ width: "77%" }} transition={{ duration: 1, ease: [0.2, 0.8, 0.2, 1] }} />
-        </div>
+    <div className="flex w-full max-w-[420px] flex-col items-center">
+      <div className="flex w-full items-center justify-between">
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${chip}`}>gasto ⇆</span>
+        <motion.span className="grid size-9 place-items-center rounded-full text-sm"
+                     animate={{ backgroundColor: saved ? "var(--ink)" : "color-mix(in srgb, var(--ink) 7%, transparent)", color: saved ? "var(--bg)" : "var(--ink-3)", scale: saved ? [1, 0.85, 1.08, 1] : 1 }}
+                     transition={{ duration: 0.35 }}>✓</motion.span>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {rings.map((x, i) => {
-          const warn = x.p >= 0.8 && x.p < 1, over = x.p >= 1;
+      <div className="relative mt-1 h-14">
+        <AnimatePresence mode="wait">
+          {listo ? (
+            <motion.p key="listo" className="display text-5xl" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}>Listo ✓</motion.p>
+          ) : (
+            <motion.p key="monto" className="display flex items-start text-5xl tabular-nums" exit={{ opacity: 0, y: -10 }}>
+              <span className="mr-2 mt-2 text-xl text-ink-3">MXN</span>{whole || "0"}
+              {cents !== undefined && <span className="mt-1 text-2xl text-ink-2">.{cents}</span>}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="mt-3 flex gap-4">
+        {CATS.map((c) => {
+          const on = picked && c.n === "comida";
           return (
-            <div key={x.n} className="glass flex flex-col items-center rounded-[18px] py-3">
-              <svg viewBox="0 0 56 56" className="size-14" aria-hidden>
-                <circle cx="28" cy="28" r={r} fill="none" stroke={x.c} strokeOpacity={0.16} strokeWidth="6" />
-                <motion.circle cx="28" cy="28" r={r} fill="none" stroke={over ? "#ff3b30" : x.c} strokeWidth="6" strokeLinecap="round"
-                               transform="rotate(-90 28 28)" strokeDasharray={len} initial={{ strokeDashoffset: len }}
-                               animate={{ strokeDashoffset: len * (1 - Math.min(x.p, 1)) }} transition={{ duration: 1.1, delay: 0.1 * i, ease: [0.2, 0.8, 0.2, 1] }} />
-              </svg>
-              <span className={`mt-1 text-[11px] font-semibold ${warn ? "text-[#c9600a] [[data-theme=dark]_&]:text-[#ffb35c]" : over ? "text-[#d70015] [[data-theme=dark]_&]:text-[#ff6961]" : ""}`}>
-                {warn && "⚠︎ "}{over && "ⓘ "}{Math.round(x.p * 100)}%
-              </span>
-              <span className="text-[10px] text-ink-2">{x.n}</span>
-            </div>
+            <span key={c.n} className="flex flex-col items-center gap-1">
+              <motion.span className="grid size-10 place-items-center rounded-full"
+                           style={{ background: `color-mix(in srgb, ${c.c} 16%, transparent)` }}
+                           animate={{ scale: on ? [1, 0.85, 1.1, 1] : 1, boxShadow: on ? `0 0 0 2px ${c.c}` : "0 0 0 0px transparent" }}
+                           transition={{ duration: 0.35 }}>
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke={c.c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d={c.d} /></svg>
+              </motion.span>
+              <span className={`text-[11px] ${on ? "font-semibold text-ink" : "text-ink-3"}`}>{c.n}</span>
+            </span>
           );
         })}
       </div>
-    </Drawn>
-  );
-}
-
-function StatsScreen() {
-  const rows = [
-    { n: "comida", v: 2140, c: "#ff9500" }, { n: "súper", v: 1860, c: "#34c759" },
-    { n: "transporte", v: 1210, c: "#007aff" }, { n: "salidas", v: 690, c: "#af52de" }, { n: "suscripciones", v: 529, c: "#ff2d55" },
-  ];
-  return (
-    <Drawn title="Estadísticas">
-      <div className="glass rounded-[18px] p-3">
-        <p className="text-[10px] text-ink-2">ingresos y gastos de noviembre</p>
-        {[["ingresos", 18000, "var(--positive)"], ["gastos", 6957, "var(--ink)"]].map(([n, v, c]) => (
-          <div key={n as string} className="mt-2">
-            <div className="flex justify-between text-[10px]"><span>{n}</span><span className={money}>MXN {(v as number).toLocaleString("en-US")}</span></div>
-            <motion.div className="mt-1 h-2 rounded-full" style={{ background: c as string }}
-                        initial={{ width: 0 }} animate={{ width: `${((v as number) / 18000) * 100}%` }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
-          </div>
-        ))}
-      </div>
-      <div className="glass mt-3 space-y-2.5 rounded-[18px] p-3">
-        <p className="text-[10px] text-ink-2">por categoría</p>
-        {rows.map((x, i) => (
-          <div key={x.n}>
-            <div className="flex justify-between text-[10px]"><span>{x.n}</span><span className={money}>MXN {x.v.toLocaleString("en-US")}</span></div>
-            <motion.div className="mt-1 h-1.5 rounded-full" style={{ background: x.c }}
-                        initial={{ width: 0 }} animate={{ width: `${(x.v / 2140) * 100}%` }} transition={{ duration: 0.8, delay: 0.08 * i, ease: [0.2, 0.8, 0.2, 1] }} />
-          </div>
-        ))}
-      </div>
-    </Drawn>
-  );
-}
-
-function CurrencyScreen() {
-  const rows = [
-    { n: "Café de Flore", c: "salidas · París", o: "EUR 12.50", m: "MXN 246.25" },
-    { n: "Uber", c: "transporte · Nueva York", o: "USD 18.40", m: "MXN 331.20" },
-    { n: "Oxxo", c: "comida", o: "MXN 89.00", m: "" },
-  ];
-  return (
-    <Drawn title="Movimientos">
-      <p className="text-[10px] text-ink-2">esta semana · tu moneda es MXN</p>
-      <div className="mt-3 space-y-2">
-        {rows.map((x, i) => (
-          <motion.div key={x.n} className="glass flex items-center gap-2 rounded-[14px] p-2.5"
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i }}>
-            <span className="grid size-7 shrink-0 place-items-center rounded-[9px] bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] text-[11px]">{x.n[0]}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] font-semibold">{x.n}</span>
-              <span className="block truncate text-[9px] text-ink-2">{x.c}</span>
-            </span>
-            <span className="text-right">
-              <span className={`block text-[11px] ${money}`}>−{x.o}</span>
-              {x.m && <span className="block text-[9px] text-ink-2">≈ {x.m}</span>}
-            </span>
-          </motion.div>
-        ))}
-      </div>
-      <p className="mt-4 text-[10px] leading-snug text-ink-2">El monto original nunca cambia. Si tu banco cobró otra cosa, la corriges y esa manda.</p>
-    </Drawn>
-  );
-}
-
-function AlertsScreen() {
-  const notes = [
-    { t: "Paga tu BBVA Azul", b: "MXN 2,513.25 antes del 5 de diciembre para no generar intereses.", w: "9:00" },
-    { t: "Comida va al 80 %", b: "Te quedan MXN 812.00 de tu límite del mes.", w: "ayer" },
-    { t: "Así cerró octubre", b: "Gastaste MXN 7,412.60, dentro de tu límite. Tu Kipo creció.", w: "1 nov" },
-  ];
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-[#1c1c1e] text-white">
-      <div aria-hidden className="mesh absolute inset-0 opacity-60" />
-      <div className="relative flex flex-col items-center pt-[16%]">
-        <p className="text-[12px] font-semibold opacity-80">lunes 1 de diciembre</p>
-        <p className="display text-[54px] leading-none">9:41</p>
-      </div>
-      <div className="relative mt-[14%] space-y-2 px-[4%]">
-        {notes.map((n, i) => (
-          <motion.div key={n.t} className="flex items-start gap-2 rounded-[16px] bg-white/80 p-2.5 text-[#1c1c1e] backdrop-blur-xl"
-                      initial={{ opacity: 0, y: -14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: 0.15 + 0.18 * i, type: "spring", stiffness: 220, damping: 22 }}>
-            <Image src="/app-icon.png" alt="" width={28} height={28} className="size-7 shrink-0 rounded-[7px]" />
-            <span className="min-w-0">
-              <span className="flex justify-between gap-2 text-[10px]"><b className="font-semibold">{n.t}</b><span className="opacity-50">{n.w}</span></span>
-              <span className="block text-[10px] leading-snug opacity-75">{n.b}</span>
-            </span>
-          </motion.div>
+      <div className="mt-3 grid w-full grid-cols-3 gap-1">
+        {KEYS.map((k) => (
+          <motion.span key={k} className={`grid h-6 place-items-center rounded-[8px] text-sm font-medium ${chip}`}
+                       animate={{ scale: pressed === k ? [1, 0.9, 1] : 1, backgroundColor: pressed === k ? "color-mix(in srgb, var(--ink) 18%, transparent)" : "color-mix(in srgb, var(--ink) 7%, transparent)" }}
+                       transition={{ duration: 0.22 }}>{k}</motion.span>
         ))}
       </div>
     </div>
   );
 }
 
-function PrivacyScreen() {
+/* ── Tarjetas ── */
+function CardsVisual(go: boolean, run: number) {
   return (
-    <Drawn title="Tu respaldo">
-      <div className="flex flex-col items-center">
-        <motion.div className="glass grid size-24 place-items-center rounded-full"
-                    initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 14 }}>
-          <svg viewBox="0 0 24 24" className="size-10" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
-          </svg>
-        </motion.div>
-        <p className="mt-3 text-[12px] font-semibold">cifrado en tu iPhone</p>
+    <div className="flex w-full items-center gap-4">
+      <motion.div key={run} className="aspect-[1.6] w-[38%] shrink-0 rounded-[14px] bg-[linear-gradient(135deg,#7d8aa3,#4a5677_60%,#3d4866)] p-3 text-white shadow-[0_18px_30px_-18px_rgb(0_0_0/0.6)]"
+                  initial={{ rotate: -8, y: 10, opacity: 0 }} animate={go ? { rotate: -4, y: 0, opacity: 1 } : {}} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
+        <p className="text-xs font-semibold">BBVA Azul</p>
+        <p className="mt-6 text-[10px] opacity-70">crédito</p>
+      </motion.div>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-ink-2">pagas para no generar intereses</p>
+        <p className="display mt-1 text-2xl tabular-nums sm:text-3xl">MXN 2,513.25</p>
+        <p className="mt-1 text-xs text-ink-2">antes del 5 de diciembre</p>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]">
+          <motion.div key={run} className="h-full rounded-full bg-[var(--ink)]" initial={{ width: 0 }} animate={go ? { width: "72%" } : {}} transition={{ duration: 1.2, ease }} />
+        </div>
+        <p className="mt-2 text-[11px] text-ink-3">incluye MXN 1,083.25 de meses sin intereses</p>
       </div>
-      <div className="glass mt-5 rounded-[16px] p-3 text-[10px]">
-        <div className="flex justify-between"><span className="text-ink-2">en tu iPhone</span><span className="font-semibold">Oxxo · MXN 89.00</span></div>
-        <div className="mt-2 flex justify-between gap-3"><span className="shrink-0 text-ink-2">en la nube</span><span className="truncate font-mono text-ink-3">v1:9fK2xQ0aLm…</span></div>
-      </div>
-      <div className="mt-3 space-y-1.5 text-[10px] text-ink-2">
-        <p>✓ La llave vive en tu Llavero de iCloud</p>
-        <p>✓ Y en tu código de recuperación</p>
-        <p>✓ Funciona sin internet</p>
-      </div>
-    </Drawn>
+    </div>
   );
 }
 
-const FEATURES: Feature[] = [
-  { key: "registro", name: "Registrar", title: "Gastos e ingresos, en tres toques.",
-    body: "Monto, categoría y listo. Si hace falta, tarjeta, fecha, nota, suscripción o meses sin intereses. Y tus propias categorías.",
-    screen: <Shot light="/screens/add-light.jpg" dark="/screens/add-dark.jpg" />, label: "Registrar un movimiento: MXN 289.50 en comida." },
-  { key: "inicio", name: "Tu mes", title: "Tu mes, de un vistazo.",
-    body: "Cuánto llevas gastado, cuánto te queda al día, qué tienes por pagar y con qué tarjeta conviene comprar hoy.",
-    screen: <Shot light="/screens/home-light.jpg" dark="/screens/home-dark.jpg" />, label: "Inicio: gastado en noviembre MXN 6,957.18 y lo que queda al día." },
-  { key: "tarjetas", name: "Tarjetas", title: "Tus tarjetas, sin intereses.",
-    body: "Corte y fecha límite de cada tarjeta, cuánto pagar para no generar intereses y lo que ya está comprometido en meses sin intereses.",
-    screen: <Shot light="/screens/cards-light.jpg" dark="/screens/cards-dark.jpg" />, label: "Tarjetas: BBVA Azul, pagas MXN 2,513.25 antes del 5 de diciembre." },
-  { key: "limites", name: "Límites", title: "Límites que avisan.",
-    body: "Uno para el mes y uno por categoría. Al 80 % el anillo se pone naranja; si te pasas, rojo. Y si quieres, una notificación.",
-    screen: <LimitsScreen />, label: "Límites: comida 62 %, súper 86 %, salidas 34 %, transporte 108 %." },
-  { key: "amigos", name: "Amigos", title: "Cuentas claras con amigos.",
-    body: "Divide un gasto al registrarlo o después y ve quién te debe. Cobrar comparte un mensaje; saldar cierra la deuda.",
-    screen: <Shot light="/screens/friends-light.jpg" />, label: "Amigos: te deben MXN 1,574; Ana te debe MXN 1,512." },
-  { key: "estadisticas", name: "Estadísticas", title: "En qué se va tu dinero.",
-    body: "Gasto por categoría, ingresos contra gastos, tendencias y cuánto pagas al mes en suscripciones.",
-    screen: <StatsScreen />, label: "Estadísticas: ingresos MXN 18,000, gastos MXN 6,957, por categoría." },
-  { key: "moneda", name: "Monedas", title: "Paga en cualquier moneda.",
-    body: "Cada movimiento guarda su monto y moneda originales, y lo ves en la tuya con el tipo de cambio de ese día.",
-    screen: <CurrencyScreen />, label: "Movimientos en EUR y USD con su equivalente en MXN." },
-  { key: "avisos", name: "Avisos", title: "Avisos a tiempo.",
-    body: "Antes de la fecha límite de tu tarjeta, al acercarte a un límite y el día 1 con el cierre de tu mes.",
-    screen: <AlertsScreen />, label: "Pantalla bloqueada con avisos de Kipo: pago de tarjeta, límite al 80 % y cierre de mes." },
-  { key: "privacidad", name: "Privacidad", title: "Solo tú ves tus datos.",
-    body: "Todo se guarda primero en tu iPhone y funciona sin internet. El respaldo se cifra antes de subir, con una llave que solo tú tienes.",
-    screen: <PrivacyScreen />, label: "Respaldo cifrado: en la nube solo se ve texto cifrado." },
-];
+/* ── Límites ── */
+const LIMITS = [{ n: "comida", p: 0.62, c: "#ff9500" }, { n: "súper", p: 0.86, c: "#34c759" }, { n: "transporte", p: 1.08, c: "#007aff" }];
+function LimitsVisual(go: boolean, run: number) {
+  const r = 20, len = 2 * Math.PI * r;
+  return (
+    <div className="flex gap-3">
+      {LIMITS.map((x, i) => {
+        const warn = x.p >= 0.8 && x.p < 1, over = x.p >= 1;
+        return (
+          <div key={x.n} className="flex flex-col items-center gap-1">
+            <svg viewBox="0 0 50 50" className="size-14">
+              <circle cx="25" cy="25" r={r} fill="none" stroke={x.c} strokeOpacity={0.16} strokeWidth="6" />
+              <motion.circle key={run} cx="25" cy="25" r={r} fill="none" stroke={over ? "#ff3b30" : x.c} strokeWidth="6" strokeLinecap="round"
+                             transform="rotate(-90 25 25)" strokeDasharray={len} initial={{ strokeDashoffset: len }}
+                             animate={go ? { strokeDashoffset: len * (1 - Math.min(x.p, 1)) } : {}} transition={{ duration: 1.1, delay: 0.12 * i, ease }} />
+            </svg>
+            <span className={`text-xs font-semibold ${warn ? "text-[#c9600a] [[data-theme=dark]_&]:text-[#ffb35c]" : over ? "text-[#d70015] [[data-theme=dark]_&]:text-[#ff6961]" : ""}`}>
+              {warn && "⚠︎ "}{over && "ⓘ "}{Math.round(x.p * 100)}%
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-const AUTO_MS = 5200;
+/* ── Amigos ── */
+function FriendsVisual(go: boolean, run: number) {
+  return (
+    <motion.div key={run} className="w-full" initial={{ opacity: 0, y: 10 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, ease }}>
+      <div className="flex items-center gap-2">
+        <span className="grid size-9 place-items-center rounded-full bg-[var(--mint)] text-sm font-semibold">A</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">Ana te debe</span>
+          <span className="block text-xs text-ink-2">cena del viernes</span>
+        </span>
+      </div>
+      <p className="display mt-3 text-2xl tabular-nums">MXN 1,512</p>
+      <motion.span className="mt-2 inline-block rounded-full bg-brand px-3 py-1 text-xs font-semibold text-on-brand"
+                   initial={{ scale: 0.6, opacity: 0 }} animate={go ? { scale: 1, opacity: 1 } : {}} transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 14 }}>
+        Cobrar
+      </motion.span>
+    </motion.div>
+  );
+}
+
+/* ── Estadísticas ── */
+const BARS = [{ v: 2140, c: "#ff9500" }, { v: 1860, c: "#34c759" }, { v: 1210, c: "#007aff" }, { v: 690, c: "#af52de" }, { v: 529, c: "#ff2d55" }];
+function StatsVisual(go: boolean, run: number) {
+  return (
+    <div className="flex h-24 items-end gap-2.5">
+      {BARS.map((b, i) => (
+        <motion.span key={`${run}-${i}`} className="w-5 rounded-t-[6px] rounded-b-[3px]" style={{ background: b.c }}
+                     initial={{ height: 4 }} animate={go ? { height: `${(b.v / 2140) * 100}%` } : {}} transition={{ duration: 0.8, delay: 0.08 * i, ease }} />
+      ))}
+    </div>
+  );
+}
+
+/* ── Monedas ── */
+function CurrencyVisual(go: boolean, run: number) {
+  return (
+    <div className="text-center">
+      <motion.p key={`a${run}`} className="display text-3xl tabular-nums" initial={{ opacity: 0, y: 8 }} animate={go ? { opacity: 1, y: 0 } : {}}>EUR 12.50</motion.p>
+      <motion.p key={`b${run}`} className="mt-1 text-sm text-ink-2" initial={{ opacity: 0, y: 8 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.6 }}>
+        ≈ MXN 246.25 en tu moneda
+      </motion.p>
+    </div>
+  );
+}
+
+/* ── Avisos ── */
+const NOTES = [{ t: "Paga tu BBVA Azul", b: "MXN 2,513.25 antes del 5 de dic." }, { t: "Comida va al 80 %", b: "Te quedan MXN 812.00." }];
+function AlertsVisual(go: boolean, run: number) {
+  return (
+    <div className="w-full space-y-2">
+      {NOTES.map((n, i) => (
+        <motion.div key={`${run}-${i}`} className="glass flex items-start gap-2 rounded-[14px] p-2"
+                    initial={{ opacity: 0, y: -14, scale: 0.96 }} animate={go ? { opacity: 1, y: 0, scale: 1 } : {}}
+                    transition={{ delay: 0.2 + 0.35 * i, type: "spring", stiffness: 240, damping: 22 }}>
+          <Image src="/app-icon.png" alt="" width={24} height={24} className="size-6 shrink-0 rounded-[6px]" />
+          <span className="min-w-0">
+            <span className="block truncate text-[11px] font-semibold">{n.t}</span>
+            <span className="block truncate text-[11px] text-ink-2">{n.b}</span>
+          </span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ── Privacidad: el movimiento se vuelve texto cifrado. ── */
+const PLAIN = "Oxxo · MXN 89.00";
+const CIPHER = "v1:9fK2xQ0aLmZ";
+function PrivacyVisual(go: boolean, run: number) {
+  return <Privacy go={go} run={run} />;
+}
+function Privacy({ go, run }: { go: boolean; run: number }) {
+  const t = useTimeline([700, 800, 900, 1000, 1100, 1200], go, run);
+  const pool = "abcdefXYZ0123456789kQmL";
+  const text = t === 0 ? PLAIN : t >= 6 ? CIPHER
+    : Array.from(CIPHER, (c, i) => (i < (t * CIPHER.length) / 6 ? c : pool[(i * 7 + t * 3) % pool.length])).join("");
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <motion.span className="grid size-12 place-items-center rounded-full glass" animate={{ scale: t >= 6 ? [1, 1.12, 1] : 1 }} transition={{ duration: 0.4 }}>
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+          <rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d={t >= 6 ? "M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" : "M8.5 10.5V7.5a3.5 3.5 0 0 1 6.6-1.6"} />
+        </svg>
+      </motion.span>
+      <span className={`rounded-full px-3 py-1 text-xs ${chip} ${t === 0 ? "font-semibold" : "font-mono text-ink-2"}`}>{text}</span>
+    </div>
+  );
+}
 
 /**
- * Todo lo que hace Kipo: eliges una función y el iPhone cambia a esa pantalla. Mientras nadie toca,
- * avanza solo con una barra de progreso.
+ * Todo lo que hace Kipo en una sola pantalla: un bento con una animación viva por función.
+ * Registrar es el bloque grande; en celular va primero y el resto se apila.
  */
 export function Features() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const playing = auto && inView && !reduce;
-
-  useEffect(() => {
-    if (!playing) return;
-    const id = setTimeout(() => setI((n) => (n + 1) % FEATURES.length), AUTO_MS);
-    return () => clearTimeout(id);
-  }, [playing, i]);
-
-  function pick(n: number) {
-    haptic("selection");
-    setAuto(false);
-    setI(n);
-  }
-
-  const f = FEATURES[i];
   return (
-    <div ref={ref} className="relative">
-      <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-70" />
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 sm:px-8 md:grid-cols-12 md:py-36">
-        <div className="min-w-0 md:col-span-6">
-          <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Todo tu dinero, en una app.</h2>
-          <p className="mt-4 max-w-md text-lg text-ink-2">Lo que usas cada día y lo que te salva a fin de mes.</p>
-
-          {/* Las funciones: chips que se deslizan en celular, lista en escritorio. */}
-          <div role="tablist" aria-label="Funciones de Kipo"
-               className="-mx-4 mt-10 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-            {FEATURES.map((x, n) => {
-              const on = n === i;
-              return (
-                <button key={x.key} type="button" role="tab" aria-selected={on} aria-controls="kipo-feature" onClick={() => pick(n)}
-                        className={`relative shrink-0 overflow-hidden rounded-full px-4 py-2.5 text-left text-[15px] font-semibold transition-colors duration-300 ${on ? "bg-brand text-on-brand" : "surface text-ink-2 hover:text-ink"}`}>
-                  {on && playing && (
-                    <motion.span key={`bar-${i}`} aria-hidden className="absolute inset-y-0 left-0 bg-white/15 [[data-theme=dark]_&]:bg-black/10"
-                                 initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: AUTO_MS / 1000, ease: "linear" }} />
-                  )}
-                  <span className="relative">{x.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div id="kipo-feature" role="tabpanel" aria-live="polite" className="mt-8 min-h-[9.5rem]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={f.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
-                <p className="text-2xl font-semibold">{f.title}</p>
-                <p className="mt-2 max-w-md text-lg text-ink-2">{f.body}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+    <div className="relative">
+      <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-60" />
+      <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col justify-center px-4 py-20 sm:px-8 md:py-14">
+        <div className="grid gap-4 md:grid-cols-12 md:items-end">
+          <h2 className="display text-[clamp(2.6rem,4.2vw,3.75rem)] md:col-span-7">Todo tu dinero, en una app.</h2>
+          <p className="text-lg text-ink-2 md:col-span-5">Lo de todos los días y lo que te salva a fin de mes. Sin conectar tu banco.</p>
         </div>
-
-        <div className="md:col-span-5 md:col-start-8">
-          <div className="relative mx-auto w-[min(70vw,300px)]">
-            <Phone rest={{ x: 4, y: -10 }} screen={
-              <div className="absolute inset-0" role="img" aria-label={f.label}>
-                <AnimatePresence initial={false}>
-                  <motion.div key={f.key} className="absolute inset-0"
-                              initial={{ opacity: 0, scale: 1.04, filter: "blur(6px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                              exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
-                    {f.screen}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            } />
-          </div>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+          <Tile className="sm:col-span-2 md:row-span-2" title="Registra en tres toques"
+                body="Gastos e ingresos: monto, categoría y listo. Con tarjeta, nota o meses sin intereses si hace falta."
+                visual={RegisterVisual} />
+          <Tile className="sm:col-span-2" title="Tus tarjetas, sin intereses"
+                body="Cuánto pagar y antes de cuándo, con lo que ya debes a meses." visual={CardsVisual} />
+          <Tile title="Límites que avisan" body="Al 80 % y si te pasas." visual={LimitsVisual} />
+          <Tile title="Cuentas con amigos" body="Divide, cobra y salda." visual={FriendsVisual} />
+          <Tile title="En qué se va" body="Por categoría y por mes." visual={StatsVisual} />
+          <Tile title="Cualquier moneda" body="Al tipo de cambio de ese día." visual={CurrencyVisual} />
+          <Tile title="Avisos a tiempo" body="Pagos, límites y cierre de mes." visual={AlertsVisual} />
+          <Tile title="Solo tú lo ves" body="Cifrado en tu iPhone antes de subir." visual={PrivacyVisual} />
         </div>
       </div>
     </div>

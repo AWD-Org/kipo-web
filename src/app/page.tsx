@@ -74,12 +74,14 @@ export default function Home() {
       </section>
 
       {/* Preguntas */}
-      <section className={`${wrap} ${block} grid gap-12 md:grid-cols-12`}>
-        <div className="md:col-span-4">
-          <SplitReveal className={h2}>Preguntas.</SplitReveal>
-          <p className="mt-4 text-lg text-ink-2">¿Algo más? Escríbenos a <a className="text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <section className={`${wrap} ${block}`}>
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center">
+            <SplitReveal className={h2}>Preguntas.</SplitReveal>
+            <p className="mt-4 text-lg text-ink-2">¿Algo más? Escríbenos a <a className="text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          </div>
+          <div className="mt-12"><Faq /></div>
         </div>
-        <div className="md:col-span-8"><Faq /></div>
       </section>
 
       {/* Cierre */}

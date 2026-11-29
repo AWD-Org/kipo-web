@@ -50,43 +50,39 @@ export function Grow() {
     <div ref={ref} style={{ height: `${STEPS.length * 85}vh` }} className="relative">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-80" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-8 md:grid-cols-2">
-          <div className="relative order-2 md:order-1">
-            <h2 className="display text-[clamp(2.8rem,6vw,5.5rem)]">Kipo crece contigo.</h2>
-            <div className="mt-10 min-h-44" aria-live="polite">
-              <AnimatePresence mode="wait">
-                <motion.div key={step.stage} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -12 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
-                  <h3 className="display text-3xl sm:text-4xl">{step.title}</h3>
-                  <p className="mt-3 max-w-md text-lg text-ink-2">{step.body}</p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            {/* Avance: cinco puntos, uno por etapa, con su nombre. */}
-            <ol className="mt-8 flex flex-wrap gap-2" aria-label="Etapas de Kipo">
-              {STEPS.map((s, i) => (
-                <li key={s.stage}
-                    className={`rounded-full px-3 py-1.5 text-sm transition-colors ${i === index ? "bg-brand text-on-brand" : "glass text-ink-2"}`}
-                    aria-current={i === index ? "step" : undefined}>
-                  {s.name}
-                </li>
-              ))}
-            </ol>
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-4 text-center sm:px-8">
+          <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Kipo crece contigo.</h2>
+          <motion.div key={step.stage} className="relative mt-4" initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
+                      transition={{ type: "spring", stiffness: 200, damping: 14 }}>
+            {/* Lo que cae sobre Kipo en cada etapa: agua, sol u hoja, como en la app. */}
+            {index > 0 && (
+              <motion.span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2"
+                           initial={{ y: -80, opacity: 0 }} animate={{ y: [-80, 40, 30], opacity: [0, 1, 0] }}
+                           transition={{ duration: 1.2, ease: "easeOut" }}>
+                <DropIcon kind={index === 1 ? "water" : index === 2 ? "sun" : "leaf"} />
+              </motion.span>
+            )}
+            <Kipo stage={step.stage} mood={step.mood} className="w-44 text-ink sm:w-64" />
+          </motion.div>
+          <div className="mt-6 min-h-32" aria-live="polite">
+            <AnimatePresence mode="wait">
+              <motion.div key={step.stage} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -12 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
+                <h3 className="display text-3xl sm:text-4xl">{step.title}</h3>
+                <p className="mx-auto mt-3 max-w-md text-lg text-ink-2">{step.body}</p>
+              </motion.div>
+            </AnimatePresence>
           </div>
-          <div className="order-1 flex justify-center md:order-2">
-            <motion.div key={step.stage} className="relative" initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
-                        transition={{ type: "spring", stiffness: 200, damping: 14 }}>
-              {/* Lo que cae sobre Kipo en cada etapa: agua, sol u hoja, como en la app. */}
-              {index > 0 && (
-                <motion.span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2"
-                             initial={{ y: -80, opacity: 0 }} animate={{ y: [-80, 40, 30], opacity: [0, 1, 0] }}
-                             transition={{ duration: 1.2, ease: "easeOut" }}>
-                  <DropIcon kind={index === 1 ? "water" : index === 2 ? "sun" : "leaf"} />
-                </motion.span>
-              )}
-              <Kipo stage={step.stage} mood={step.mood} className="w-56 text-ink sm:w-96" />
-            </motion.div>
-          </div>
+          {/* Avance: una etapa por punto, con su nombre. */}
+          <ol className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Etapas de Kipo">
+            {STEPS.map((s, i) => (
+              <li key={s.stage}
+                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${i === index ? "bg-brand text-on-brand" : "glass text-ink-2"}`}
+                  aria-current={i === index ? "step" : undefined}>
+                {s.name}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </div>
