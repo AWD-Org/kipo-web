@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
+/* Tokens de Kipo (DESIGN.md §3 de la app): grafito, porcelana e iridiscencia. El color de la
+   marca vive en el mesh; todo lo que se toca es grafito. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --ink: #1c1c1e;
+  --ink-2: rgb(28 28 30 / 0.68);
+  --ink-3: rgb(28 28 30 / 0.55);
+  --surface: rgb(242 242 247 / 0.8);
+  --brand: #1c1c1e;
+  --on-brand: #ffffff;
+  --mint: #b8f3e2;
+  --lilac: #cdbeff;
+  --peach: #ffd3c2;
+  --flower: #b98af0;
+  --water: #0aa8d8;
+  --sun: #ff9500;
+  --positive: #1e8e3e;
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-edge-2: rgb(255 255 255 / 0.25);
+  --hairline: rgb(28 28 30 / 0.08);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --ink: #f2f2f0;
+  --ink-2: rgb(242 242 240 / 0.68);
+  --ink-3: rgb(242 242 240 / 0.55);
+  --surface: rgb(28 28 30 / 0.8);
+  --brand: #f2f2f0;
+  --on-brand: #1c1c1e;
+  --mint: #174f43;
+  --lilac: #3b3180;
+  --peach: #6e3d2e;
+  --water: #5ac8fa;
+  --sun: #ffb340;
+  --positive: #34c759;
+  --glass: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.35);
+  --glass-edge-2: rgb(255 255 255 / 0.06);
+  --hairline: rgb(242 242 240 / 0.1);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Los mesh se salen de su sección a propósito; "clip" no rompe el sticky de la sección de Kipo. */
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-variation-settings: "opsz" 14;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* El número protagonista de la app: Bricolage display, óptico 96, peso 800. */
+.display {
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Mesh iridiscente (el de Inicio): menta, lila y durazno que se desvanecen al fondo. */
+.mesh {
+  background:
+    radial-gradient(60% 55% at 12% 18%, var(--mint) 0%, transparent 70%),
+    radial-gradient(55% 60% at 88% 12%, var(--lilac) 0%, transparent 70%),
+    radial-gradient(50% 50% at 70% 70%, var(--lilac) 0%, transparent 72%),
+    radial-gradient(45% 45% at 18% 82%, var(--peach) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/* Mesh suelto (detrás de una pieza): se desvanece en todas direcciones, sin bordes. */
+.mesh-soft {
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+}
+
+/* Títulos de sección: sin palabras solas al final de una línea. */
+h1, h2, h3 { text-wrap: balance; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mesh {
+    animation: mesh-drift 18s ease-in-out infinite alternate;
+    background-size: 120% 120%;
+  }
+}
+
+@keyframes mesh-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 60%; }
+}
+
+/* Vidrio de lo que flota sobre el mesh: relleno translúcido, reflejo arriba y borde claro. */
+.glass {
+  position: relative;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--glass-edge), var(--glass-edge-2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+::selection {
+  background: var(--lilac);
+  color: var(--ink);
+}
+
+/* Kipo: parpadea y se mece; quieto con Reducir movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  .kipo-sway {
+    animation: kipo-sway 6s ease-in-out infinite;
+    transform-origin: 50% 90%;
+    transform-box: fill-box;
+  }
+  .kipo-blink {
+    animation: kipo-blink 5.5s infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
+
+@keyframes kipo-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes kipo-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* Títulos de las páginas legales, en Bricolage display como el resto. */
+.legal h2 {
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
 }

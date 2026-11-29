@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+// Sitio estático (Netlify): sin servidor, imágenes ya optimizadas en /public.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {
