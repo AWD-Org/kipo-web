@@ -9,15 +9,15 @@ import { CELEBRATION_ORIGIN, CELEBRATIONS, celebrationFor, DropIcon } from "./Ki
 
 const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood: "normal" | "happy" }[] = [
   { stage: "seed", name: "semilla", mood: "normal", title: "Empieza como semilla.",
-    body: "Al abrir Kipo eliges tu planta y la siembras. Desde ahí, cómo crece depende de ti." },
+    body: "Eliges tu planta al abrir la app. A partir de ahí, crece según cómo cuides tu dinero." },
   { stage: "sprout", name: "brote", mood: "happy", title: "Registrar es agua.",
-    body: "Cada día que anotas un gasto o un ingreso, a mano o con Apple Pay, Kipo recibe agua." },
+    body: "Cada día que anotas un gasto o un ingreso, a mano o con Apple Pay, recibe agua." },
   { stage: "seedling", name: "plántula", mood: "happy", title: "Ir a buen ritmo es sol.",
-    body: "Si tu gasto del mes va dentro de tu límite, ese día también recibe sol." },
+    body: "Si tu gasto va dentro del límite del mes, ese día también recibe sol." },
   { stage: "growing", name: "rizo alto", mood: "happy", title: "Pagar a tiempo es abono.",
-    body: "Liquidar tu tarjeta antes de la fecha límite, cobrar o saldar una deuda le da un empujón extra." },
+    body: "Pagar tu tarjeta antes de la fecha límite o saldar una deuda le da un empujón." },
   { stage: "bloom", name: "flor", mood: "happy", title: "Y florece.",
-    body: "En flor sigue juntando flores. Si lo descuidas, tiene sed, pero no se muere: se recupera contigo." },
+    body: "Ya en flor, sigue sumando flores. Si lo descuidas le da sed, pero se recupera en cuanto vuelves." },
 ];
 
 /**
@@ -113,15 +113,15 @@ const ORDER: KipoStage[] = ["seed", "sprout", "seedling", "growing", "bloom"];
 
 const PLANTS: { plant: KipoPlant; name: string; tag: string; body: string; facts: string[]; tint: string }[] = [
   { plant: "desert", name: "Kipo de desierto", tag: "Sin presión",
-    body: "Para quien va empezando o no quiere ser tan estricto. Perdona más y florece antes.",
+    body: "Para empezar con calma. Aguanta más días sin que registres y florece antes.",
     facts: ["Tiene sed a los 5 días sin registrar", "Florece en unas 5 semanas", "En flor: flor coral"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--peach),transparent_70%)]" },
   { plant: "normal", name: "Kipo", tag: "Equilibrado",
-    body: "Para crear el hábito sin presión extra. Es el que viene elegido al empezar.",
+    body: "Para crear el hábito sin exigirte de más. Es el que viene elegido al empezar.",
     facts: ["Tiene sed a los 3 días sin registrar", "Florece en unas 7 semanas", "En flor: flor lila"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--mint),transparent_70%)]" },
   { plant: "water", name: "Kipo de agua", tag: "Control total",
-    body: "Para quien le gusta llevar todo al día. Pide registrar diario y no pasarte, y da más flores.",
+    body: "Para quien registra todos los días. Pide más constancia y a cambio da más flores.",
     facts: ["Tiene sed al segundo día sin registrar", "Florece en unas 8 semanas", "En flor: loto rosa"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,color-mix(in_srgb,var(--water)_35%,transparent),transparent_70%)]" },
 ];

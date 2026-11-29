@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
-  description: "Las reglas para usar Kipo, la app para iPhone que te ayuda a llevar tus gastos y tus tarjetas.",
+  description: "Lo que aceptas al usar Kipo: tu cuenta, cómo funciona el registro con Apple Pay, tus datos y lo que la app hace y no hace por ti.",
   alternates: { canonical: "/terminos/" },
 };
 

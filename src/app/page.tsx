@@ -12,7 +12,10 @@ import { site } from "@/lib/site";
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${site.url}/#org`, name: site.company, url: site.url, email: site.email },
+    {
+      "@type": "Organization", "@id": `${site.url}/#org`, name: site.company, url: site.url, email: site.email,
+      logo: `${site.url}/app-icon.png`, description: "Startup mexicana que desarrolla Kipo, app de finanzas personales para iPhone.",
+    },
     {
       "@type": "MobileApplication", "@id": `${site.url}/#app`, name: "Kipo",
       description: "App de finanzas personales para iPhone: registra gastos e ingresos, también solos con Apple Pay, calcula cuánto pagar de tus tarjetas de crédito para no generar intereses y lleva tus meses sin intereses.",
@@ -55,8 +58,8 @@ export default function Home() {
             </SplitReveal>
             <Rise delay={0.3}>
               <p className="mt-6 max-w-md text-lg text-ink-2 sm:text-xl">
-                La app para iPhone que anota tus pagos sola, te dice cuánto pagar de tus tarjetas
-                para no generar intereses y crece contigo cuando vas bien.
+                Kipo lleva la cuenta de lo que gastas, te dice cuánto pagar de cada tarjeta para no
+                generar intereses y crece contigo cuando tus finanzas van bien.
               </p>
               <div className="mt-10"><AppStoreButton /></div>
             </Rise>
@@ -78,8 +81,8 @@ export default function Home() {
           <SplitReveal className={`${h2} md:col-span-7`}>Elige tu Kipo.</SplitReveal>
           <Rise className="md:col-span-5">
             <p className="text-lg text-ink-2">
-              Tres plantas para tres formas de llevar tu dinero. Ninguna es más fácil: cada una pide cosas
-              distintas. Puedes cambiarla cuando quieras sin perder lo que creció.
+              Hay tres, según qué tanto control quieras llevar. La eliges al empezar y puedes cambiarla
+              cuando quieras sin perder lo que ya creció.
             </p>
           </Rise>
         </div>
@@ -103,7 +106,7 @@ export default function Home() {
         <div className={`${wrap} relative flex flex-col items-center py-28 text-center md:py-40`}>
           <KipoPet stage="bloom" className="w-40 sm:w-52" label="Kipo en flor. Tócalo." />
           <SplitReveal className="display mt-8 text-[clamp(2.8rem,6vw,5.5rem)]">Tu Kipo te espera.</SplitReveal>
-          <p className="mt-4 text-lg text-ink-2">Siembra tu semilla y empieza hoy. Mientras tanto, tócalo: le gusta.</p>
+          <p className="mt-4 text-lg text-ink-2">Llega muy pronto a la App Store. Mientras, puedes tocarlo: le gusta.</p>
           <div className="mt-10"><AppStoreButton /></div>
         </div>
       </section>

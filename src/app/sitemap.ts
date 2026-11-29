@@ -4,7 +4,8 @@ import { site } from "@/lib/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-11-28");
+  // Fecha del build: cada publicación le dice a Google que hubo cambios.
+  const now = new Date();
   return [
     { url: `${site.url}/`, lastModified: now, changeFrequency: "monthly", priority: 1 },
     { url: `${site.url}/privacidad/`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },

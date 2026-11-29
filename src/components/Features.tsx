@@ -256,21 +256,21 @@ export function Features() {
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-60" />
       <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col justify-center px-4 py-20 sm:px-8 md:py-14">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
-          <h2 className="display text-[clamp(2.6rem,4.2vw,3.75rem)] md:col-span-7">Todo tu dinero, en una app.</h2>
-          <p className="text-lg text-ink-2 md:col-span-5">Lo de todos los días y lo que te salva a fin de mes. Sin conectar tu banco.</p>
+          <h2 className="display text-[clamp(2.6rem,4.2vw,3.75rem)] md:col-span-7">Todo tu dinero, en orden.</h2>
+          <p className="text-lg text-ink-2 md:col-span-5">Gastos, tarjetas, límites y cuentas con amigos en un solo lugar, sin conectar tu banco ni dar contraseñas.</p>
         </div>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Tile className="sm:col-span-2 md:row-span-2" title="Registra en tres toques"
-                body="Gastos e ingresos: monto, categoría y listo. Con tarjeta, nota o meses sin intereses si hace falta."
+                body="Monto, categoría y listo. Sirve igual para gastos e ingresos, y si lo necesitas agregas tarjeta, nota o meses sin intereses."
                 visual={RegisterVisual} />
-          <Tile className="sm:col-span-2" title="Tus tarjetas, sin intereses"
-                body="Cuánto pagar y antes de cuándo, con lo que ya debes a meses." visual={CardsVisual} />
-          <Tile title="Límites que avisan" body="Al 80 % y si te pasas." visual={LimitsVisual} />
-          <Tile title="Cuentas con amigos" body="Divide, cobra y salda." visual={FriendsVisual} />
-          <Tile title="En qué se va" body="Por categoría y por mes." visual={StatsVisual} />
-          <Tile title="Cualquier moneda" body="Al tipo de cambio de ese día." visual={CurrencyVisual} />
-          <Tile title="Avisos a tiempo" body="Pagos, límites y cierre de mes." visual={AlertsVisual} />
-          <Tile title="Solo tú lo ves" body="Cifrado en tu iPhone antes de subir." visual={PrivacyVisual} />
+          <Tile className="sm:col-span-2" title="Tarjetas sin intereses"
+                body="Cuánto pagar y antes de qué día, contando lo que ya debes a meses." visual={CardsVisual} />
+          <Tile title="Límites con aviso" body="Te avisa al llegar al 80 % y si te pasas." visual={LimitsVisual} />
+          <Tile title="Cuentas claras" body="Divide un gasto y cobra con un mensaje." visual={FriendsVisual} />
+          <Tile title="A dónde se va" body="Tu gasto por categoría, mes con mes." visual={StatsVisual} />
+          <Tile title="Cualquier moneda" body="Pagas en euros o dólares y lo ves en tu moneda." visual={CurrencyVisual} />
+          <Tile title="Avisos a tiempo" body="Antes de tu fecha de pago y al cerrar el mes." visual={AlertsVisual} />
+          <Tile title="Solo tú lo ves" body="Se cifra en tu iPhone antes de respaldarse." visual={PrivacyVisual} />
         </div>
       </div>
     </div>
