@@ -9,11 +9,11 @@ import { Phone, Spot } from "./Phone";
 
 const TAPS = [
   { key: "monto", title: "Escribe el monto", body: "Con el teclado de Kipo, como una calculadora. Arriba eliges si es gasto o ingreso.",
-    spot: { x: 50, y: 30.2, w: 76, h: 9 } },
+    spot: { x: 50, y: 30.2, w: 78, h: 8 } },
   { key: "categoría", title: "Toca la categoría", body: "Un círculo por categoría; las que más usas salen primero. También eliges la tarjeta, la fecha o meses sin intereses.",
-    spot: { x: 62.8, y: 63.4, w: 15.5, h: 7.4 } },
+    spot: { x: 62.7, y: 64.4, w: 16.5, h: 9 } },
   { key: "listo", title: "Guarda con ✓", body: "Listo. Tu mes, tus tarjetas y tu Kipo se actualizan al momento.",
-    spot: { x: 91.3, y: 10.5, w: 12.5, h: 5.9 } },
+    spot: { x: 91.3, y: 10.45, w: 11.5, h: 5.3 } },
 ];
 
 /** La pantalla se queda fija mientras bajas y un aro de vidrio señala cada paso en el iPhone. */
@@ -68,7 +68,7 @@ export function ThreeTaps() {
         <div className="md:col-span-5 md:col-start-8">
           <div className="relative mx-auto w-[min(70vw,300px)]">
             <Phone light="/screens/add-light.jpg" dark="/screens/add-dark.jpg" rest={{ x: 4, y: 10 }}
-                   overlay={<Spot {...spot} />}
+                   overlay={<Spot {...spot} tap={step} />}
                    alt="Registrar un movimiento en Kipo: MXN 289.50 en la categoría comida, con el teclado de Kipo." />
           </div>
         </div>

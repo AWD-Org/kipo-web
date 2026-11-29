@@ -47,14 +47,6 @@ export default function Home() {
                 cuando vas a buen ritmo.
               </p>
               <div className="mt-10"><AppStoreButton /></div>
-              <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
-                {["Cifrado en tu iPhone", "Sin números de tarjeta", "Funciona sin internet", "Hecha en México"].map((t, i) => (
-                  <span key={t} className="flex items-center gap-3">
-                    {i > 0 && <span aria-hidden className="size-1 rounded-full bg-[var(--ink-3)]" />}
-                    {t}
-                  </span>
-                ))}
-              </p>
             </Rise>
           </div>
           <div className="md:col-span-5"><HeroVisual /></div>

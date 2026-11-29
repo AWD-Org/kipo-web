@@ -195,3 +195,10 @@ h1, h2, h3 { text-wrap: balance; }
 .lift:active { transform: scale(0.97); }
 
 .surface { background: var(--surface); }
+
+/* Todo lo que se puede tocar muestra la mano. */
+@layer base {
+  a[href], button:not(:disabled), [role="button"], summary, label[for], select, input[type="checkbox"], input[type="radio"] {
+    cursor: pointer;
+  }
+}
