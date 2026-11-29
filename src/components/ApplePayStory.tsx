@@ -45,14 +45,14 @@ export function ApplePayStory() {
       .set(q(".ap-row"), { autoAlpha: 0, y: 16 })
       .set(q(".ap-check"), { scale: 0, autoAlpha: 0 })
       // 1. El iPhone se acerca a la terminal y paga.
-      .fromTo(q(".ap-phone"), { x: "38%", y: "6%", rotate: 8, scale: 0.78 }, { x: "-6%", y: "-2%", rotate: -12, scale: 0.78, duration: 1 })
+      .fromTo(q(".ap-phone"), { x: "38%", y: "6%", scale: 0.78 }, { x: "-8%", y: "-2%", scale: 0.78, duration: 1 })
       .to(q(".ap-wave"), { scale: 1.6, autoAlpha: 0, duration: 0.5, stagger: 0.12 }, "-=0.35")
       .to(q(".ap-check"), { scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(2)" }, "<0.1")
       .call(() => haptic("success"), undefined, "<")
       .to(q(".ap-terminal-screen"), { backgroundColor: "#34c759", duration: 0.2 }, "<")
       // 2. Zoom al iPhone y cae el aviso de Kipo.
       .to(q(".ap-terminal"), { autoAlpha: 0, x: "-20%", duration: 0.6 }, "+=0.2")
-      .to(q(".ap-phone"), { x: "0%", y: "0%", rotate: 0, scale: 1, duration: 0.9 }, "<")
+      .to(q(".ap-phone"), { x: "0%", y: "0%", scale: 1, duration: 0.9 }, "<")
       .to(q(".ap-notice"), { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.4)" })
       .call(() => haptic("light"), undefined, "<0.2")
       .to({}, { duration: 0.5 })
@@ -111,7 +111,7 @@ export function ApplePayStory() {
           </div>
           <div className="absolute inset-0 grid place-items-center">
             <div className="ap-phone w-[min(58vw,215px)]">
-              <Phone tilt={false} rest={{ x: 0, y: 0 }} screen={<Screens amount={amount} />} />
+              <Phone screen={<Screens amount={amount} />} />
             </div>
           </div>
         </div>

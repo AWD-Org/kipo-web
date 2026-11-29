@@ -18,14 +18,14 @@ export function HeroVisual() {
   useGSAP(() => {
     if (prefersReducedMotion() || !ref.current) return;
     gsap.to(ref.current, {
-      yPercent: 10, rotate: 3, scale: 0.95, ease: "none",
+      yPercent: 10, scale: 0.95, ease: "none",
       scrollTrigger: { trigger: ref.current, start: "top 20%", end: "bottom top", scrub: true },
     });
   }, { scope: ref });
 
   return (
     <div ref={ref} className="relative mx-auto w-[min(66vw,320px)] md:w-full md:max-w-[320px]">
-      <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 80, rotate: -6 }, animate: { opacity: 1, y: 0, rotate: 0 },
+      <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 80 }, animate: { opacity: 1, y: 0 },
                                         transition: { type: "spring", stiffness: 70, damping: 16, delay: 0.15 } })}>
         <Phone light="/screens/home-light-nokipo.jpg" dark="/screens/home-dark-nokipo.jpg" priority overlay={<LiveKipo />}
                alt="Inicio de Kipo: Kipo contento, lo gastado en noviembre, MXN 6,957.18, cuánto queda al día, lo que hay por pagar y la tarjeta que conviene usar hoy." />
