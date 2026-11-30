@@ -254,7 +254,7 @@ export function Features() {
   return (
     <div className="relative">
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-60" />
-      <div className="relative mx-auto flex min-h-svh w-full max-w-6xl flex-col justify-center px-4 py-20 sm:px-8 md:py-14">
+      <div className="relative mx-auto flex min-h-svh w-full max-w-7xl flex-col justify-center px-3 py-20 sm:px-4 md:py-14">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
           <h2 className="display text-[clamp(2.6rem,4.2vw,3.75rem)] md:col-span-7">Todo tu dinero, en orden.</h2>
           <p className="text-lg text-ink-2 md:col-span-5">Gastos, tarjetas, límites y cuentas con amigos en un solo lugar, sin conectar tu banco ni dar contraseñas.</p>

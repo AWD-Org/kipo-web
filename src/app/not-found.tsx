@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <section className="relative overflow-hidden">
       <div aria-hidden className="mesh pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-55" />
-      <div className="relative mx-auto flex min-h-[80svh] max-w-2xl flex-col items-center justify-center px-4 py-32 text-center sm:px-8">
+      <div className="relative mx-auto flex min-h-[80svh] max-w-2xl flex-col items-center justify-center px-3 py-32 text-center sm:px-4">
         <Kipo stage="sprout" mood="surprised" className="w-32 text-ink" title="Kipo sorprendido" />
         <h1 className="display mt-8 text-5xl sm:text-6xl">Esta página no existe.</h1>
         <p className="mt-4 text-lg text-ink-2">Puede que el enlace esté mal escrito o que la página se haya movido.</p>

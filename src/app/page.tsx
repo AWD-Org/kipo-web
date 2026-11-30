@@ -40,7 +40,7 @@ const jsonLd = {
 };
 
 /** Contenedor y espaciado únicos para todas las secciones: todo alineado a la misma retícula. */
-const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-8";
+const wrap = "mx-auto w-full max-w-7xl px-3 sm:px-4";
 const block = "py-24 md:py-36";
 const h2 = "display text-[clamp(2.6rem,5vw,4.25rem)]";
 

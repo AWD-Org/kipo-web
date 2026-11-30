@@ -35,7 +35,7 @@ export function Grow() {
 
   if (reduce) {
     return (
-      <div className="mx-auto grid max-w-6xl gap-16 px-4 py-24 sm:px-8">
+      <div className="mx-auto grid max-w-7xl gap-16 px-3 py-24 sm:px-4">
         {STEPS.map((s) => (
           <div key={s.stage} className="grid items-center gap-8 sm:grid-cols-[200px_1fr]">
             <Kipo stage={s.stage} mood={s.mood} animated={false} className="w-40 text-ink" />
@@ -62,7 +62,7 @@ export function Grow() {
     <div ref={ref} style={{ height: `${STEPS.length * 55}vh` }} className="relative">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-80" />
-        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-4 text-center sm:px-8">
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-3 text-center sm:px-4">
           <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Kipo crece contigo.</h2>
           <motion.div key={step.stage} className="relative mt-4" initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
                       transition={{ type: "spring", stiffness: 200, damping: 14 }}>

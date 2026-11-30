@@ -6,7 +6,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: Re
   return (
     <article className="relative">
       <div aria-hidden className="mesh pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-55" />
-      <div className="relative mx-auto max-w-2xl px-4 pb-24 pt-32 sm:px-8">
+      <div className="relative mx-auto max-w-3xl px-3 pb-24 pt-32 sm:px-4">
         <h1 className="display text-5xl sm:text-6xl">{title}</h1>
         <p className="mt-4 text-sm text-ink-3">Última actualización: {site.updated}</p>
         <div className="mt-8 text-lg text-ink-2">{intro}</div>

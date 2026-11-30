@@ -108,7 +108,7 @@ export function ApplePayStory() {
   return (
     <div ref={ref} className="relative flex min-h-svh items-center overflow-hidden">
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-70" />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-16 text-center sm:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-3 py-16 text-center sm:px-4">
         <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Pagas con Apple Pay. Kipo lo anota.</h2>
         <p className="mt-3 max-w-xl text-lg text-ink-2">
           Lo conectas una sola vez. Desde ahí, cada pago sin contacto aparece en Kipo sin que escribas nada.

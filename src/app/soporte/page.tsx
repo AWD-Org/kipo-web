@@ -26,7 +26,7 @@ export default function Soporte() {
   return (
     <article className="relative">
       <div aria-hidden className="mesh pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-55" />
-      <div className="relative mx-auto max-w-2xl px-4 pb-24 pt-32 sm:px-8">
+      <div className="relative mx-auto max-w-3xl px-3 pb-24 pt-32 sm:px-4">
         <h1 className="display text-5xl sm:text-6xl">Soporte</h1>
         <p className="mt-6 text-lg text-ink-2">
           ¿Algo no funciona como esperabas? Aquí están las respuestas a lo que más nos preguntan. Si no

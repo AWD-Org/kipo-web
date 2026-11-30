@@ -72,7 +72,7 @@ export function Header() {
   }, []);
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? "bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-md backdrop-saturate-150" : ""}`}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-3 sm:px-4">
         <Link href="/" className="rounded-full text-[28px]" aria-label="Kipo, inicio">
           <Wordmark />
         </Link>
@@ -85,7 +85,7 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="border-t border-[var(--hairline)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-3 py-12 sm:flex-row sm:items-end sm:justify-between sm:px-4">
         <div className="space-y-2">
           <Wordmark className="text-[32px]" />
           <p className="text-sm text-ink-2">Un producto de {site.company}, hecho en México.</p>
@@ -97,7 +97,7 @@ export function Footer() {
           <a className="rounded hover:text-ink" href={`mailto:${site.email}`}>{site.email}</a>
         </nav>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-10 text-xs text-ink-2 sm:px-8">
+      <p className="mx-auto max-w-7xl px-3 pb-10 text-xs text-ink-2 sm:px-4">
         © 2026 {site.company} · Desarrollado por AMOXTLI®
       </p>
     </footer>
