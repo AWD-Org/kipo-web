@@ -27,3 +27,10 @@
   for = "/screens/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# El dominio es kipo.amoxtli.tech: la dirección de Netlify redirige ahí para que Google vea un solo sitio.
+[[redirects]]
+  from = "https://kipo-web.netlify.app/*"
+  to = "https://kipo.amoxtli.tech/:splat"
+  status = 301
+  force = true

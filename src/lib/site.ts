@@ -1,7 +1,7 @@
 /** Datos del sitio en un solo lugar. Lo que dice "SUPUESTO" falta confirmarlo. */
 export const site = {
   name: "Kipo",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kipo-web.netlify.app", // SUPUESTO: dominio final
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kipo.amoxtli.tech",
   company: "AMOXTLI",
   /** Correo de contacto y de privacidad. */
   email: "kipo@amoxtli.tech",
