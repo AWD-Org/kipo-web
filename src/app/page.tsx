@@ -15,6 +15,7 @@ const jsonLd = {
     {
       "@type": "Organization", "@id": `${site.url}/#org`, name: site.company, url: site.url, email: site.email,
       logo: `${site.url}/app-icon.png`, description: "Startup mexicana que desarrolla Kipo, app de finanzas personales para iPhone.",
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: site.email, url: `${site.url}/soporte/`, availableLanguage: "es" },
     },
     {
       "@type": "MobileApplication", "@id": `${site.url}/#app`, name: "Kipo",

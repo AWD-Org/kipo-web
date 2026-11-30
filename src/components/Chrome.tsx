@@ -91,6 +91,7 @@ export function Footer() {
           <p className="text-sm text-ink-2">Un producto de {site.company}, hecho en México.</p>
         </div>
         <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-2">
+          <Link className="rounded hover:text-ink" href="/soporte/">Soporte</Link>
           <Link className="rounded hover:text-ink" href="/privacidad/">Aviso de privacidad</Link>
           <Link className="rounded hover:text-ink" href="/terminos/">Términos</Link>
           <a className="rounded hover:text-ink" href={`mailto:${site.email}`}>{site.email}</a>
