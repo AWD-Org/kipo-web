@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Sitio estático (Netlify): sin servidor, imágenes ya optimizadas en /public.
+// Sitio estático (Vercel): sin servidor, imágenes ya optimizadas en /public.
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
