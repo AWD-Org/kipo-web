@@ -26,26 +26,29 @@ export default function Soporte() {
   return (
     <article className="relative">
       <div aria-hidden className="mesh pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-55" />
-      <div className="relative mx-auto max-w-3xl px-3 pb-24 pt-32 sm:px-4">
-        <h1 className="display text-5xl sm:text-6xl">Soporte</h1>
-        <p className="mt-6 text-lg text-ink-2">
-          ¿Algo no funciona como esperabas? Aquí están las respuestas a lo que más nos preguntan. Si no
-          encuentras la tuya, escríbenos y te ayudamos.
-        </p>
-        <a href={mail} className="lift mt-8 inline-flex h-12 items-center rounded-full bg-brand px-6 font-semibold text-on-brand">
-          Escribir a {site.email}
-        </a>
-        <p className="mt-3 text-sm text-ink-3">
-          Cuéntanos qué pasó, el modelo de tu iPhone y tu versión de iOS. Así lo resolvemos más rápido.
-        </p>
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-3 pb-24 pt-32 sm:px-4 lg:grid-cols-12 lg:gap-16">
+        {/* En escritorio, la entrada y los temas se quedan fijos a la izquierda mientras lees. */}
+        <header className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <h1 className="display text-5xl sm:text-6xl">Soporte</h1>
+          <p className="mt-6 text-lg text-ink-2">
+            ¿Algo no funciona como esperabas? Aquí están las respuestas a lo que más nos preguntan. Si no
+            encuentras la tuya, escríbenos y te ayudamos.
+          </p>
+          <a href={mail} className="lift mt-8 inline-flex h-12 items-center rounded-full bg-brand px-6 font-semibold text-on-brand">
+            Escribir a {site.email}
+          </a>
+          <p className="mt-3 text-sm text-ink-3">
+            Cuéntanos qué pasó, el modelo de tu iPhone y tu versión de iOS. Así lo resolvemos más rápido.
+          </p>
 
-        <nav aria-label="Temas" className="mt-12 flex flex-wrap gap-2 text-sm">
-          {[["apple-pay", "Apple Pay"], ["cuenta", "Tu cuenta y tus datos"], ["avisos", "Avisos"], ["preguntas", "Preguntas frecuentes"]].map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="surface rounded-full px-4 py-2 font-semibold text-ink-2 hover:text-ink">{label}</a>
-          ))}
-        </nav>
+          <nav aria-label="Temas" className="mt-10 flex flex-wrap gap-2 text-sm lg:flex-col lg:items-start">
+            {[["apple-pay", "Apple Pay"], ["cuenta", "Tu cuenta y tus datos"], ["avisos", "Avisos"], ["preguntas", "Preguntas frecuentes"]].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="surface rounded-full px-4 py-2 font-semibold text-ink-2 hover:text-ink">{label}</a>
+            ))}
+          </nav>
+        </header>
 
-        <div className="mt-16 space-y-16">
+        <div className="space-y-16 lg:col-span-8">
           <Topic id="apple-pay" title="El registro con Apple Pay">
             <p>
               Se conecta desde la app, en <b>Ajustes › Apple Pay</b>. Son tres pasos: agregar el atajo
