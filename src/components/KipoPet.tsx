@@ -9,7 +9,7 @@ type Drop = { id: number; kind: "water" | "sun" | "leaf" };
 
 /**
  * Cómo festeja Kipo lo que le cae, igual que en la app (nunca se sorprende):
- * agua → se la toma de un trago, sol → tiembla de emoción, hoja (abono) → se estira con el empujón.
+ * agua → se la toma de un trago, sol → tiembla de emoción, hoja (vitaminas) → se estira con el empujón.
  */
 export type Celebration = "gulp" | "shiver" | "spurt";
 export const celebrationFor = (kind: Drop["kind"]): Celebration =>
