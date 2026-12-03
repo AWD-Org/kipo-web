@@ -42,6 +42,10 @@ export default function Privacidad() {
             puedes apagar cuando quieras.</li>
           <li><strong>Datos técnicos mínimos:</strong> cuándo se sincronizó tu respaldo y cuántos
             registros tiene, para que funcione.</li>
+          <li><strong>Reportes de errores:</strong> si Kipo se cierra de forma inesperada, se manda un
+            reporte técnico (modelo de iPhone, versión de iOS y de Kipo, y en qué parte del código
+            falló) para poder arreglarlo. No lleva tu nombre, tu correo ni tus montos, y no se liga a
+            tu cuenta.</li>
         </ul>
         <p>Kipo <strong>no</strong> pide números de tarjeta, CLABE, contraseñas bancarias ni acceso a
           tus cuentas.</p>
@@ -54,6 +58,7 @@ export default function Privacidad() {
           <li>Guardar y respaldar tu información para que no la pierdas al cambiar de iPhone.</li>
           <li>Mostrarte cuánto llevas gastado, cuánto pagar de tus tarjetas y qué tarjeta conviene usar.</li>
           <li>Enviarte los avisos que tú enciendas. Se programan en tu iPhone; no salen de nuestros servidores.</li>
+          <li>Encontrar y arreglar errores de la app.</li>
           <li>Responderte si nos escribes.</li>
         </ul>
         <p>No vendemos tus datos, no mostramos anuncios y no te rastreamos entre apps ni sitios.</p>
@@ -63,9 +68,10 @@ export default function Privacidad() {
         <h2>Con quién los compartimos</h2>
         <p>Solo con los servicios que hacen funcionar Kipo:</p>
         <ul>
-          <li><strong>Google Firebase:</strong> inicio de sesión y el respaldo cifrado.</li>
+          <li><strong>Google Firebase:</strong> inicio de sesión, el respaldo cifrado y los reportes
+            de errores (Crashlytics).</li>
           <li><strong>Apple y Google:</strong> el inicio de sesión que tú eliges.</li>
-          <li><strong>Netlify:</strong> aloja este sitio web.</li>
+          <li><strong>Vercel:</strong> aloja este sitio web.</li>
         </ul>
         <p>Tus datos pueden guardarse en servidores fuera de México. También los compartiríamos con
           una autoridad si la ley nos obliga.</p>

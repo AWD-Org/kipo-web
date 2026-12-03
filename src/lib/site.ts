@@ -7,5 +7,5 @@ export const site = {
   email: "kipo@amoxtli.tech",
   /** `null` mientras la app no esté publicada: el botón dice "Muy pronto". */
   appStoreUrl: null as string | null,
-  updated: "28 de noviembre de 2026",
+  updated: "3 de diciembre de 2026",
 };
