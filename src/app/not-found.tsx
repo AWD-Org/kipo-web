@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** 404 con la marca: Kipo con sed y un camino de regreso. */
+/** 404 con la marca: Kipo sorprendido y un camino de regreso. */
 export default function NotFound() {
   return (
     <section className="relative overflow-hidden">

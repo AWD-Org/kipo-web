@@ -17,7 +17,7 @@ const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood
   { stage: "growing", name: "rizo alto", mood: "happy", title: "Pagar a tiempo son vitaminas.",
     body: "Pagar tu tarjeta antes de la fecha límite o saldar una deuda le da un empujón." },
   { stage: "bloom", name: "flor", mood: "happy", title: "Y florece.",
-    body: "Ya en flor, sigue sumando flores. Si lo descuidas le da sed, pero se recupera en cuanto vuelves." },
+    body: "Ya en flor, sigue sumando flores. Si lo descuidas deja de crecer, pero vuelve a crecer en cuanto regresas." },
 ];
 
 /**
@@ -114,15 +114,15 @@ const ORDER: KipoStage[] = ["seed", "sprout", "seedling", "growing", "bloom"];
 const PLANTS: { plant: KipoPlant; name: string; tag: string; body: string; facts: string[]; tint: string }[] = [
   { plant: "desert", name: "Kipo de desierto", tag: "Sin presión",
     body: "Para empezar con calma. Aguanta más días sin que registres y florece antes.",
-    facts: ["Tiene sed a los 5 días sin registrar", "Florece en unas 5 semanas", "En flor: flor coral"],
+    facts: ["Deja de crecer a los 5 días sin registrar", "Florece en unas 5 semanas", "En flor: flor coral"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--peach),transparent_70%)]" },
   { plant: "normal", name: "Kipo", tag: "Equilibrado",
     body: "Para crear el hábito sin exigirte de más. Es el que viene elegido al empezar.",
-    facts: ["Tiene sed a los 3 días sin registrar", "Florece en unas 7 semanas", "En flor: flor lila"],
+    facts: ["Deja de crecer a los 3 días sin registrar", "Florece en unas 7 semanas", "En flor: flor lila"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,var(--mint),transparent_70%)]" },
   { plant: "water", name: "Kipo de agua", tag: "Control total",
     body: "Para quien registra todos los días. Pide más constancia y a cambio da más flores.",
-    facts: ["Tiene sed al segundo día sin registrar", "Florece en unas 8 semanas", "En flor: loto rosa"],
+    facts: ["Deja de crecer al segundo día sin registrar", "Florece en unas 8 semanas", "En flor: loto rosa"],
     tint: "bg-[radial-gradient(120%_80%_at_50%_0%,color-mix(in_srgb,var(--water)_35%,transparent),transparent_70%)]" },
 ];
 
