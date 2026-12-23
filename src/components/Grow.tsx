@@ -14,7 +14,7 @@ const STEPS: { stage: KipoStage; name: string; title: string; body: string; mood
     body: "Cada día que anotas un gasto o un ingreso, a mano o con Apple Pay, recibe agua." },
   { stage: "seedling", name: "plántula", mood: "happy", title: "Ir a buen ritmo es sol.",
     body: "Si tu gasto va dentro del límite del mes, ese día también recibe sol." },
-  { stage: "growing", name: "rizo alto", mood: "happy", title: "Pagar a tiempo son vitaminas.",
+  { stage: "growing", name: "creciendo", mood: "happy", title: "Pagar a tiempo son vitaminas.",
     body: "Pagar tu tarjeta antes de la fecha límite o saldar una deuda le da un empujón." },
   { stage: "bloom", name: "flor", mood: "happy", title: "Y florece.",
     body: "Ya en flor, sigue sumando flores. Si lo descuidas deja de crecer, pero vuelve a crecer en cuanto regresas." },

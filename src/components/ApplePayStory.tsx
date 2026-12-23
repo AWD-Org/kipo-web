@@ -33,13 +33,13 @@ export function ApplePayStory() {
     if (prefersReducedMotion()) {
       gsap.set(q(".ap-terminal, .ap-wallet, .ap-lock, .ap-tap"), { autoAlpha: 0 });
       gsap.set(q(".ap-home"), { autoAlpha: 1 });
-      if (amount.current) amount.current.textContent = fmt(7046.18);
+      if (amount.current) amount.current.textContent = fmt(6184.09);
       setPhase(2);
       return;
     }
 
     const build = () => {
-      const total = { v: 6957.18 };
+      const total = { v: 6095.09 };
       const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, paused: true })
         .set(q(".ap-lock, .ap-home, .ap-hold, .ap-done, .ap-term-ok, .ap-tap"), { autoAlpha: 0 })
         .set(q(".ap-notice"), { y: 40, autoAlpha: 0 })
@@ -78,7 +78,7 @@ export function ApplePayStory() {
         .fromTo(q(".ap-home"), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "power3.out" }, "<")
         .to(q(".ap-lock"), { autoAlpha: 0, duration: 0.3 }, "<0.1")
         // 6. El gasto del mes sube y el pago nuevo se ilumina.
-        .to(total, { v: 7046.18, duration: 0.8, ease: "power1.out",
+        .to(total, { v: 6184.09, duration: 0.8, ease: "power1.out",
                      onUpdate: () => { if (amount.current) amount.current.textContent = fmt(total.v); } })
         .fromTo(q(".ap-new"), { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "back.out(1.6)" }, "<")
         .to(q(".ap-new"), { backgroundColor: "rgba(205,190,255,0.45)", duration: 0.3, yoyo: true, repeat: 1 }, ">-0.05")
@@ -93,8 +93,10 @@ export function ApplePayStory() {
     // Escritorio: la sección se queda fija y el scroll avanza la historia.
     mm.add("(min-width: 768px)", () => {
       const tl = build();
+      // Con la animación y no con el scroll: `scrub` sigue avanzando un momento después de parar.
+      tl.eventCallback("onUpdate", () => watch(tl));
       ScrollTrigger.create({ trigger: root, start: "top top", end: "+=210%", pin: true, scrub: 0.35, anticipatePin: 1,
-                            animation: tl, onUpdate: () => watch(tl) });
+                            animation: tl });
     });
     // Celular: se reproduce sola al llegar.
     mm.add("(max-width: 767px)", () => {
@@ -244,7 +246,7 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
       <div className="ap-lock absolute inset-0 opacity-0 overflow-hidden bg-[#141826] text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(80%_55%_at_20%_15%,#2f6b5e,transparent_70%),radial-gradient(70%_60%_at_90%_30%,#4b3f99,transparent_70%),radial-gradient(60%_50%_at_40%_95%,#6e3d2e,transparent_70%)] opacity-90" />
         <div className="relative flex flex-col items-center pt-[17%]">
-          <p className="text-[10px] font-semibold opacity-85">lunes 1 de diciembre</p>
+          <p className="text-[10px] font-semibold opacity-85">martes 22 de diciembre</p>
           <p className="display text-[52px] leading-[0.95] tracking-tight">9:41</p>
         </div>
         <div className="ap-notice absolute inset-x-[4%] top-[56%] flex items-start gap-2 rounded-[16px] bg-white/75 p-2.5 text-[#1c1c1e] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl">
@@ -264,9 +266,9 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
         <div aria-hidden className="mesh absolute inset-x-0 top-0 h-[60%]" />
         <div className="relative flex flex-col items-center px-[5%] pt-[18%]">
           <Kipo stage="sprout" mood="happy" className="w-[38%]" title="Kipo" />
-          <p className="mt-2 text-[10px] text-ink-2">gastado en noviembre</p>
+          <p className="mt-2 text-[10px] text-ink-2">gastado en diciembre</p>
           <p className="display mt-1 text-[26px] leading-none">
-            <span className="text-[13px] text-ink-3">MXN </span><span ref={amount}>6,957.18</span>
+            <span className="text-[13px] text-ink-3">MXN </span><span ref={amount}>6,095.09</span>
           </p>
           <div className="mt-[14%] w-full">
             <div className="flex justify-between text-[10px] text-ink-2"><span>hoy</span><span>−MXN 89.00</span></div>
@@ -278,8 +280,8 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
               </span>
               <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold">−MXN 89.00</span>
             </div>
-            <div className="mt-4 flex justify-between text-[10px] text-ink-2"><span>ayer</span><span>+MXN 17,871.00</span></div>
-            {[["Nómina", "ingreso", "+MXN 18,000.00", "text-[var(--positive)]"], ["Spotify", "suscripciones", "−MXN 129.00", ""]].map(([n, c, v, cls]) => (
+            <div className="mt-4 flex justify-between text-[10px] text-ink-2"><span>ayer</span><span>+MXN 18,871.00</span></div>
+            {[["Nómina", "ingreso", "+MXN 19,000.00", "text-[var(--positive)]"], ["Spotify", "suscripciones", "−MXN 129.00", ""]].map(([n, c, v, cls]) => (
               <div key={n} className="mt-2 flex items-center gap-1.5 px-2">
                 <span className="grid size-6 shrink-0 place-items-center rounded-[8px] bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] text-[11px]">{n[0]}</span>
                 <span className="min-w-0 flex-1">

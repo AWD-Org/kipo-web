@@ -28,7 +28,7 @@ export function HeroVisual() {
       <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 80 }, animate: { opacity: 1, y: 0 },
                                         transition: { type: "spring", stiffness: 70, damping: 16, delay: 0.15 } })}>
         <Phone light="/screens/home-light-nokipo.jpg" dark="/screens/home-dark-nokipo.jpg" priority overlay={<LiveKipo />}
-               alt="Inicio de Kipo: Kipo contento, lo gastado en noviembre, MXN 6,957.18, cuánto queda al día, lo que hay por pagar y la tarjeta que conviene usar hoy." />
+               alt="Inicio de Kipo: Kipo contento, lo gastado en diciembre, MXN 6,095.09, cuánto queda al día, lo que hay por pagar y la tarjeta que conviene usar hoy." />
       </motion.div>
     </div>
   );
@@ -59,7 +59,7 @@ function LiveKipo() {
   const step = CYCLE[beat % CYCLE.length];
   return (
     <>
-      <div aria-hidden className="absolute left-[20%] top-[4.1%] w-[60.8%] text-ink">
+      <div aria-hidden className="absolute left-[17.1%] top-[5.4%] w-[66.6%] text-ink">
         <AnimatePresence>
           {reacting && (
             <motion.span key={beat} className="absolute left-1/2 top-[22%] w-[13%] -translate-x-1/2"

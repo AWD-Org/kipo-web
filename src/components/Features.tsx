@@ -122,7 +122,7 @@ function CardsVisual(go: boolean, run: number) {
       <div className="min-w-0 flex-1">
         <p className="text-xs text-ink-2">pagas para no generar intereses</p>
         <p className="display mt-1 text-2xl tabular-nums sm:text-3xl">MXN 2,513.25</p>
-        <p className="mt-1 text-xs text-ink-2">antes del 5 de diciembre</p>
+        <p className="mt-1 text-xs text-ink-2">antes del 5 de enero</p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]">
           <motion.div key={run} className="h-full rounded-full bg-[var(--ink)]" initial={{ width: 0 }} animate={go ? { width: "72%" } : {}} transition={{ duration: 1.2, ease }} />
         </div>
@@ -204,7 +204,7 @@ function CurrencyVisual(go: boolean, run: number) {
 }
 
 /* ── Avisos ── */
-const NOTES = [{ t: "Paga tu BBVA Azul", b: "MXN 2,513.25 antes del 5 de dic." }, { t: "Comida va al 80 %", b: "Te quedan MXN 812.00." }];
+const NOTES = [{ t: "Paga tu BBVA Azul", b: "MXN 2,513.25 antes del 5 de ene." }, { t: "Comida va al 80 %", b: "Te quedan MXN 812.00." }];
 function AlertsVisual(go: boolean, run: number) {
   return (
     <div className="w-full space-y-2">
@@ -267,10 +267,10 @@ export function Features() {
                 body="Cuánto pagar y antes de qué día, contando lo que ya debes a meses." visual={CardsVisual} />
           <Tile title="Límites con aviso" body="Te avisa al llegar al 80 % y si te pasas." visual={LimitsVisual} />
           <Tile title="Cuentas claras" body="Divide un gasto y cobra con un mensaje." visual={FriendsVisual} />
-          <Tile title="A dónde se va" body="Tu gasto por categoría, mes con mes." visual={StatsVisual} />
-          <Tile title="Cualquier moneda" body="Pagas en euros o dólares y lo ves en tu moneda." visual={CurrencyVisual} />
+          <Tile title="A dónde se va" body="Tu gasto por categoría. Usa las de Kipo o crea las tuyas." visual={StatsVisual} />
+          <Tile title="Cualquier moneda" body="Pagas en euros o dólares y lo ves en la tuya, al tipo de cambio del día." visual={CurrencyVisual} />
           <Tile title="Avisos a tiempo" body="Antes de tu fecha de pago y al cerrar el mes." visual={AlertsVisual} />
-          <Tile title="Solo tú lo ves" body="Se cifra en tu iPhone antes de respaldarse." visual={PrivacyVisual} />
+          <Tile title="Solo tú lo ves" body="Se cifra antes de respaldarse, y puedes bloquear la app con Face ID." visual={PrivacyVisual} />
         </div>
       </div>
     </div>

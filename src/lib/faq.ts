@@ -7,5 +7,6 @@ export const FAQ = [
   { q: "¿Por qué necesito una cuenta?", a: "Para que tu respaldo te siga. Entras con Apple o con Google, sin crear otra contraseña, y si cambias de iPhone recuperas todo." },
   { q: "¿Funciona sin internet?", a: "Sí. Todo se guarda primero en tu iPhone, al momento, y el respaldo se sube en cuanto vuelve la señal." },
   { q: "¿Y si pago en otra moneda?", a: "Kipo guarda el pago en la moneda en que lo hiciste y te lo muestra en la tuya con el tipo de cambio de ese día. Si tu banco cobró otra cantidad, la corriges y esa es la que cuenta." },
+  { q: "¿Puedo proteger la app con Face ID?", a: "Sí. Enciéndelo en Ajustes › privacidad y Kipo lo pedirá cada vez que vuelvas a la app. También funciona con Touch ID o con el código de tu iPhone." },
   { q: "¿Puedo cambiar de Kipo?", a: "Sí, cuando quieras, desde Ajustes. Lo que ya creció pasa a tu nueva planta y conservas tus flores." },
 ];

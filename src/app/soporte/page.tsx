@@ -59,7 +59,7 @@ export default function Soporte() {
             <ul className="list-disc space-y-2 pl-5">
               <li>Que haya sido un pago sin contacto con tu iPhone o tu Apple Watch. Las compras en línea o con la tarjeta física no llegan solas.</li>
               <li>Que la automatización siga encendida en la app Atajos.</li>
-              <li>Que tuvieras internet al pagar: sin conexión, el pago no llega.</li>
+              <li>Que tuvieras buena señal al pagar: sin ella, Apple Pay puede no mandar el pago o mandarlo sin el monto.</li>
               <li>Que las notificaciones de Kipo estén activas en Ajustes del iPhone, para que veas el aviso.</li>
             </ul>
             <p>
@@ -67,8 +67,8 @@ export default function Soporte() {
               transacción. Hay que aceptarlo; solo pasa una vez.
             </p>
             <p>
-              <b>Si te llega «Falta el monto»,</b> tu banco tardó en enviar la cantidad. Toca el aviso y Kipo
-              abre el movimiento casi completo para que solo confirmes el monto.
+              <b>Si te llega «Falta el monto»,</b> Apple Pay no mandó la cantidad, casi siempre por mala señal.
+              Toca el aviso y escribe el monto. Si se te pasa, el pago te espera en Inicio hasta que lo completes.
             </p>
           </Topic>
 
@@ -86,7 +86,11 @@ export default function Soporte() {
               CSV que abres en Numbers, Excel o Google Sheets.
             </p>
             <p>
-              <b>Borrar tu cuenta.</b> En <b>Ajustes › Tu cuenta › Borrar mi cuenta</b>. Se borran tu cuenta y
+              <b>Bloquear Kipo.</b> En <b>Ajustes › privacidad</b> enciendes el bloqueo con Face ID, Touch ID o el
+              código de tu iPhone.
+            </p>
+            <p>
+              <b>Borrar tu cuenta.</b> En <b>Ajustes</b>, toca tu correo y luego <b>Borrar mi cuenta</b>. Se borran tu cuenta y
               todos tus movimientos, tarjetas, límites, deudas y el progreso de tu Kipo. Te pediremos
               confirmar con tu cuenta y no se puede deshacer.
             </p>
@@ -100,6 +104,12 @@ export default function Soporte() {
               Primero activa las notificaciones de Kipo en <b>Ajustes del iPhone › Notificaciones › Kipo</b>.
               Después eliges cuáles quieres en Kipo, en <b>Ajustes › avisos</b>: recordatorio de pago, qué
               tarjeta usar, límites y resumen mensual.
+            </p>
+            <p>
+              <b>Recordatorios de tu Kipo.</b> Si un día no registras nada, puede escribirte a las 7 de la noche.
+              Si no hubo movimientos, dilo ahí mismo y no cuenta como día perdido. Si pasan los días sin
+              registrar, te escribe cada vez menos hasta que deja de hacerlo. Se apagan desde las notificaciones
+              del iPhone.
             </p>
           </Topic>
 

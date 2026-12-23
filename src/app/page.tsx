@@ -7,6 +7,7 @@ import { KipoPet } from "@/components/KipoPet";
 import { Rise, SplitReveal } from "@/components/Motion";
 import { Faq } from "@/components/Sections";
 import { FAQ } from "@/lib/faq";
+import { Screens } from "@/components/Screens";
 import { site } from "@/lib/site";
 
 const jsonLd = {
@@ -27,7 +28,7 @@ const jsonLd = {
         "Registro automático de pagos con Apple Pay", "Gastos e ingresos en tres toques",
         "Cuánto pagar de cada tarjeta de crédito para no generar intereses", "Meses sin intereses",
         "Límites por mes y por categoría", "Dividir gastos con amigos", "Estadísticas de gasto",
-        "Varias monedas", "Respaldo cifrado de extremo a extremo",
+        "Varias monedas", "Categorías propias", "Bloqueo con Face ID", "Respaldo cifrado de extremo a extremo",
       ],
       offers: { "@type": "Offer", price: "0", priceCurrency: "MXN" },
     },
@@ -59,7 +60,7 @@ export default function Home() {
             </SplitReveal>
             <Rise delay={0.3}>
               <p className="mt-6 max-w-md text-lg text-ink-2 sm:text-xl">
-                Kipo lleva la cuenta de lo que gastas, te dice cuánto pagar de cada tarjeta para no
+                Kipo lleva la cuenta de lo que gastas y lo que te pagan, te dice cuánto pagar de cada tarjeta para no
                 generar intereses y crece contigo cuando tus finanzas van bien.
               </p>
               <div className="mt-10"><AppStoreButton /></div>
@@ -74,6 +75,9 @@ export default function Home() {
 
       {/* 2. Todo lo demás que hace la app, de lo diario a lo que salva el mes. */}
       <section aria-label="Funciones de Kipo"><Features /></section>
+
+      {/* La app por dentro: pantallas reales. */}
+      <section aria-label="Pantallas de Kipo"><Screens /></section>
 
       {/* 3. Kipo: cómo crece y qué planta elegir. */}
       <section aria-label="Kipo crece contigo"><Grow /></section>
