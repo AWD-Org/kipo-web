@@ -81,19 +81,19 @@ body {
 
 /* Mesh iridiscente (el de Inicio): menta, lila y durazno que se desvanecen al fondo. */
 .mesh {
+  /* El desvanecido es un degradado al color de fondo y no una máscara: se ve igual y es mucho
+     más barato de dibujar al bajar. */
   background:
+    var(--mesh-fade, linear-gradient(to bottom, transparent 55%, var(--bg) 100%)),
     radial-gradient(60% 55% at 12% 18%, var(--mint) 0%, transparent 70%),
     radial-gradient(55% 60% at 88% 12%, var(--lilac) 0%, transparent 70%),
     radial-gradient(50% 50% at 70% 70%, var(--lilac) 0%, transparent 72%),
     radial-gradient(45% 45% at 18% 82%, var(--peach) 0%, transparent 70%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 
 /* Mesh suelto (detrás de una pieza): se desvanece en todas direcciones, sin bordes. */
 .mesh-soft {
-  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  --mesh-fade: radial-gradient(closest-side, transparent 35%, var(--bg) 100%);
 }
 
 /* Títulos de sección: sin palabras solas al final de una línea. */
@@ -171,9 +171,8 @@ h1, h2, h3 { text-wrap: balance; }
   letter-spacing: -0.02em;
 }
 
-/* Títulos que se arman palabra por palabra: ocultos solo mientras JS los prepara. */
+/* Títulos que aparecen al llegar: ocultos solo mientras JS los prepara. */
 .js .split { visibility: hidden; }
-.split-word { will-change: transform; }
 
 /* Flotar suave (chips del hero). */
 @media (prefers-reduced-motion: no-preference) {

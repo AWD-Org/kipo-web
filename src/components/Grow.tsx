@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, motion, type MotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { scrollToY } from "./Motion";
@@ -29,7 +29,9 @@ export function Grow() {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
+  // Suaviza los saltos de la rueda del mouse.
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  useMotionValueEvent(progress, "change", (v) => {
     setIndex(Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length))));
   });
 
@@ -56,38 +58,18 @@ export function Grow() {
     scrollToY(top + range * ((i + 0.5) / STEPS.length));
   }
 
-  const step = STEPS[index];
-  const dropKind = index === 1 ? "water" : index === 2 ? "sun" : "leaf";
   return (
     <div ref={ref} style={{ height: `${STEPS.length * 55}vh` }} className="relative">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-80" />
         <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-3 text-center sm:px-4">
           <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Kipo crece contigo.</h2>
-          <motion.div key={step.stage} className="relative mt-4" initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }}
-                      transition={{ type: "spring", stiffness: 200, damping: 14 }}>
-            {/* Lo que cae sobre Kipo en cada etapa: agua, sol u hoja, como en la app. */}
-            {index > 0 && (
-              <motion.span aria-hidden className="absolute left-1/2 top-0 -translate-x-1/2"
-                           initial={{ y: -80, opacity: 0 }} animate={{ y: [-80, 40, 30], opacity: [0, 1, 0] }}
-                           transition={{ duration: 1.2, ease: "easeOut" }}>
-                <DropIcon kind={dropKind} />
-              </motion.span>
-            )}
-            {/* Le cayó algo bueno y lo festeja: agua → trago, sol → temblor, hoja → estirón. */}
-            <motion.div style={CELEBRATION_ORIGIN} animate={index > 0 ? CELEBRATIONS[celebrationFor(dropKind)].animate : undefined}
-                        transition={{ ...CELEBRATIONS[celebrationFor(dropKind)].transition, delay: 0.75 }}>
-              <Kipo stage={step.stage} mood={step.mood} className="w-44 text-ink sm:w-64" />
-            </motion.div>
-          </motion.div>
-          <div className="mt-6 min-h-32" aria-live="polite">
-            <AnimatePresence mode="wait">
-              <motion.div key={step.stage} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -12 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
-                <h3 className="display text-3xl sm:text-4xl">{step.title}</h3>
-                <p className="mx-auto mt-3 max-w-md text-lg text-ink-2">{step.body}</p>
-              </motion.div>
-            </AnimatePresence>
+          {/* Todas las etapas van encimadas y el scroll las funde: Kipo crece sin saltos. */}
+          <div className="mt-4 grid justify-items-center">
+            {STEPS.map((s, i) => <StageLayer key={s.stage} progress={progress} i={i} active={i === index} />)}
+          </div>
+          <div className="mt-6 grid min-h-32 w-full">
+            {STEPS.map((s, i) => <TextLayer key={s.stage} progress={progress} i={i} active={i === index} />)}
           </div>
           {/* Avance: una etapa por punto, con su nombre. */}
           <ol className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Etapas de Kipo">
@@ -104,6 +86,37 @@ export function Grow() {
         </div>
       </div>
     </div>
+  );
+}
+
+type LayerProps = { progress: MotionValue<number>; i: number; active: boolean };
+
+/** Cuánto se ve la etapa `i`: `gap` separa la salida de una y la entrada de la siguiente. */
+function useLayer(progress: MotionValue<number>, i: number, fade: number, gap: number) {
+  const n = STEPS.length, from = i / n, to = (i + 1) / n;
+  return useTransform(progress, [from + gap - fade, from + gap, to - gap, to - gap + fade],
+                      [i === 0 ? 1 : 0, 1, 1, i === n - 1 ? 1 : 0]);
+}
+
+function StageLayer({ progress, i, active }: LayerProps) {
+  const opacity = useLayer(progress, i, 0.04, 0.02);
+  const s = STEPS[i];
+  return (
+    <motion.div style={{ opacity }} aria-hidden={!active} className="will-change-[opacity] [grid-area:1/1]">
+      <Kipo stage={s.stage} mood={s.mood} animated={active} className="w-44 text-ink sm:w-64" />
+    </motion.div>
+  );
+}
+
+function TextLayer({ progress, i, active }: LayerProps) {
+  const opacity = useLayer(progress, i, 0.035, 0.035);
+  const y = useTransform(progress, [i / STEPS.length, (i + 1) / STEPS.length], [i === 0 ? 0 : 14, i === STEPS.length - 1 ? 0 : -14]);
+  const s = STEPS[i];
+  return (
+    <motion.div style={{ opacity, y }} aria-hidden={!active} className="will-change-[opacity] [grid-area:1/1]">
+      <h3 className="display text-3xl sm:text-4xl">{s.title}</h3>
+      <p className="mx-auto mt-3 max-w-md text-lg text-ink-2">{s.body}</p>
+    </motion.div>
   );
 }
 

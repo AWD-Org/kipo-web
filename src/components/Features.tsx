@@ -124,7 +124,7 @@ function CardsVisual(go: boolean, run: number) {
         <p className="display mt-1 text-2xl tabular-nums sm:text-3xl">MXN 2,513.25</p>
         <p className="mt-1 text-xs text-ink-2">antes del 5 de enero</p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]">
-          <motion.div key={run} className="h-full rounded-full bg-[var(--ink)]" initial={{ width: 0 }} animate={go ? { width: "72%" } : {}} transition={{ duration: 1.2, ease }} />
+          <motion.div key={run} className="h-full w-[72%] origin-left rounded-full bg-[var(--ink)]" initial={{ scaleX: 0 }} animate={go ? { scaleX: 1 } : {}} transition={{ duration: 1.2, ease }} />
         </div>
         <p className="mt-2 text-[11px] text-ink-3">incluye MXN 1,083.25 de meses sin intereses</p>
       </div>
@@ -184,8 +184,8 @@ function StatsVisual(go: boolean, run: number) {
   return (
     <div className="flex h-24 items-end gap-2.5">
       {BARS.map((b, i) => (
-        <motion.span key={`${run}-${i}`} className="w-5 rounded-t-[6px] rounded-b-[3px]" style={{ background: b.c }}
-                     initial={{ height: 4 }} animate={go ? { height: `${(b.v / 2140) * 100}%` } : {}} transition={{ duration: 0.8, delay: 0.08 * i, ease }} />
+        <motion.span key={`${run}-${i}`} className="w-5 origin-bottom rounded-t-[6px] rounded-b-[3px]" style={{ background: b.c, height: `${(b.v / 2140) * 100}%` }}
+                     initial={{ scaleY: 0.05 }} animate={go ? { scaleY: 1 } : {}} transition={{ duration: 0.8, delay: 0.08 * i, ease }} />
       ))}
     </div>
   );

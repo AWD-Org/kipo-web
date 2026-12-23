@@ -1,5 +1,5 @@
 import { Phone } from "./Phone";
-import { Rise, SplitReveal } from "./Motion";
+import { Rise, Reveal } from "./Motion";
 
 /** Capturas reales de la app, con datos de ejemplo; cada una tiene su versión "-oscuro" para el tema oscuro. En escritorio, la de en medio va al frente. */
 const SCREENS = [
@@ -22,7 +22,7 @@ export function Screens() {
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-70" />
       <div className="relative mx-auto w-full max-w-7xl">
         <div className="px-3 text-center sm:px-4">
-          <SplitReveal className="display text-[clamp(2.6rem,5vw,4.25rem)]">Así se ve por dentro.</SplitReveal>
+          <Reveal className="display text-[clamp(2.6rem,5vw,4.25rem)]">Así se ve por dentro.</Reveal>
           <p className="mx-auto mt-4 max-w-xl text-lg text-ink-2">Cada pantalla responde una pregunta sobre tu dinero.</p>
         </div>
         <Rise className="mt-14">

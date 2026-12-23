@@ -62,7 +62,7 @@ export function ThemeToggle() {
 export const themeScript = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("kipo-theme");if(!t){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export function Header() {
-  // Transparente sobre el mesh; al bajar, una franja de vidrio para que nada se encime.
+  // Transparente sobre el mesh; al bajar, un desvanecido al color de fondo para que nada se encime.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -71,7 +71,7 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? "bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-md backdrop-saturate-150" : ""}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-24 before:bg-gradient-to-b before:from-bg before:from-45% before:to-transparent before:transition-opacity before:duration-300 ${scrolled ? "before:opacity-100" : "before:opacity-0"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-3 sm:px-4">
         <Link href="/" className="rounded-full text-[28px]" aria-label="Kipo, inicio">
           <Wordmark />

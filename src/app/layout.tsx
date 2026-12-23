@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Footer, Header, themeScript } from "@/components/Chrome";
-import { SmoothScroll } from "@/components/Motion";
 import { site } from "@/lib/site";
-import "lenis/dist/lenis.css";
 import "./globals.css";
 
 /** Bricolage Grotesque, la misma fuente variable de la app (OFL). */
@@ -48,14 +46,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-MX" className={bricolage.variable} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-svh bg-bg text-ink">
+        {/* Aquí y no en un <head> propio: con él, React a veces perdía su lugar al hidratar (error 418),
+            volvía a pintar todo y se perdía el tema. Va primero para correr antes de pintar. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand">
           Ir al contenido
         </a>
-        <SmoothScroll />
         <Header />
         <main id="contenido" className="overflow-x-clip">{children}</main>
         <Footer />

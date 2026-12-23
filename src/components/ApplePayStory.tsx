@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { haptic } from "@/lib/haptics";
 import { Kipo } from "./Kipo";
 import { Phone } from "./Phone";
 
@@ -31,72 +30,51 @@ export function ApplePayStory() {
     const q = gsap.utils.selector(root);
 
     if (prefersReducedMotion()) {
-      gsap.set(q(".ap-terminal, .ap-wallet, .ap-lock, .ap-tap"), { autoAlpha: 0 });
+      gsap.set(q(".ap-terminal, .ap-wallet, .ap-lock"), { autoAlpha: 0 });
       gsap.set(q(".ap-home"), { autoAlpha: 1 });
       if (amount.current) amount.current.textContent = fmt(6184.09);
       setPhase(2);
       return;
     }
 
+    // Tres escenas que se funden una en otra. Solo se mueven transform y opacity, y nada cambia de
+    // tamaño: así el navegador reutiliza lo ya dibujado y el scroll no se traba.
     const build = () => {
       const total = { v: 6095.09 };
-      const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, paused: true })
-        .set(q(".ap-lock, .ap-home, .ap-hold, .ap-done, .ap-term-ok, .ap-tap"), { autoAlpha: 0 })
-        .set(q(".ap-notice"), { y: 40, autoAlpha: 0 })
-        .set(q(".ap-new"), { backgroundColor: "rgba(0,0,0,0)" })
-        .set(q(".ap-check"), { scale: 0 })
-        .set(q(".ap-phone"), { x: "40%", y: "4%", scale: 0.8 })
-        // 1. Face ID en Wallet.
-        .to(q(".ap-faceid"), { scale: 1.12, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" })
-        .to(q(".ap-faceid-ok"), { autoAlpha: 1, duration: 0.15 }, "-=0.1")
-        .to(q(".ap-confirm"), { autoAlpha: 0, duration: 0.2 }, "+=0.1")
-        .to(q(".ap-hold"), { autoAlpha: 1, duration: 0.2 }, "<")
-        // 2. Se acerca a la terminal: ondas, aprobado y "Listo".
-        .to(q(".ap-phone"), { x: "-14%", y: "-3%", scale: 0.8, duration: 1, ease: "power3.inOut" }, "<")
-        .to(q(".ap-hold-icon"), { scale: 1.15, duration: 0.3, yoyo: true, repeat: 1 }, "-=0.4")
-        .fromTo(q(".ap-wave"), { scale: 0.6, autoAlpha: 0.9 }, { scale: 1.9, autoAlpha: 0, duration: 0.55, stagger: 0.12 }, "-=0.3")
-        .to(q(".ap-term-ok"), { autoAlpha: 1, duration: 0.2 }, "<0.25")
-        .to(q(".ap-hold"), { autoAlpha: 0, duration: 0.15 }, "<")
-        .to(q(".ap-done"), { autoAlpha: 1, duration: 0.15 }, "<")
-        .to(q(".ap-check"), { scale: 1, duration: 0.35, ease: "back.out(2.2)" }, "<")
-        .call(() => haptic("success"), undefined, "<")
-        // 3. Se aleja de la terminal y se acerca a ti.
-        .to(q(".ap-terminal"), { autoAlpha: 0, x: "-16%", duration: 0.6 }, "+=0.35")
-        .to(q(".ap-phone"), { x: "0%", y: "0%", scale: 1, duration: 0.9, ease: "power3.inOut" }, "<")
-        // 4. Pantalla bloqueada y llega el aviso de Kipo.
-        .to(q(".ap-wallet"), { autoAlpha: 0, duration: 0.3 }, "-=0.2")
-        .to(q(".ap-lock"), { autoAlpha: 1, duration: 0.3 }, "<")
-        .addLabel("notice")
-        .to(q(".ap-notice"), { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.5)" }, "+=0.15")
-        .call(() => haptic("light"), undefined, "<0.2")
-        .to({}, { duration: 0.45 })
-        // 5. Lo tocas: se abre Kipo desde el aviso.
-        .fromTo(q(".ap-tap"), { autoAlpha: 0, scale: 1.6 }, { autoAlpha: 1, scale: 1, duration: 0.25, ease: "power2.out" })
-        .to(q(".ap-notice"), { scale: 0.96, duration: 0.12 }, "<0.15")
-        .addLabel("home")
-        .to(q(".ap-tap"), { autoAlpha: 0, duration: 0.15 })
-        .fromTo(q(".ap-home"), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.55, ease: "power3.out" }, "<")
-        .to(q(".ap-lock"), { autoAlpha: 0, duration: 0.3 }, "<0.1")
-        // 6. El gasto del mes sube y el pago nuevo se ilumina.
-        .to(total, { v: 6184.09, duration: 0.8, ease: "power1.out",
-                     onUpdate: () => { if (amount.current) amount.current.textContent = fmt(total.v); } })
-        .fromTo(q(".ap-new"), { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "back.out(1.6)" }, "<")
-        .to(q(".ap-new"), { backgroundColor: "rgba(205,190,255,0.45)", duration: 0.3, yoyo: true, repeat: 1 }, ">-0.05")
-        .to({}, { duration: 0.4 });
-      return tl;
+      // Sin `visibility`: así las dos pantallas ya están dibujadas cuando les toca aparecer.
+      gsap.set(q(".ap-lock, .ap-home"), { opacity: 0 });
+      gsap.set(q(".ap-done, .ap-term-ok, .ap-notice, .ap-new"), { autoAlpha: 0 });
+      gsap.set(q(".ap-phone"), { xPercent: 34 });
+      return gsap.timeline({ defaults: { ease: "sine.inOut", duration: 0.5 }, paused: true })
+        // 1. El iPhone se acerca a la terminal y el pago se aprueba.
+        .to(q(".ap-phone"), { xPercent: 4, duration: 1 }, 0)
+        .to(q(".ap-confirm"), { autoAlpha: 0, duration: 0.3 }, 0.75)
+        .to(q(".ap-done, .ap-term-ok"), { autoAlpha: 1, duration: 0.3 }, 0.95)
+        // 2. La terminal se va, queda la pantalla bloqueada y llega el aviso.
+        .to(q(".ap-terminal"), { autoAlpha: 0, xPercent: -14, duration: 0.7 }, 1.5)
+        .to(q(".ap-phone"), { xPercent: 0, duration: 0.7 }, 1.5)
+        .to(q(".ap-lock"), { opacity: 1 }, 1.6)
+        .addLabel("notice", 1.9)
+        .fromTo(q(".ap-notice"), { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 1.9)
+        // 3. Se abre Inicio con el pago ya sumado.
+        .addLabel("home", 2.9)
+        .to(q(".ap-home"), { opacity: 1, duration: 0.6 }, 2.9)
+        .to(total, { v: 6184.09, duration: 0.7,
+                     onUpdate: () => { if (amount.current) amount.current.textContent = fmt(total.v); } }, 3.3)
+        .fromTo(q(".ap-new"), { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 3.4)
+        .to({}, { duration: 0.5 });
     };
     const watch = (tl: gsap.core.Timeline) => {
       const t = tl.time();
       setPhase(t < tl.labels.notice ? 0 : t < tl.labels.home ? 1 : 2);
     };
     const mm = gsap.matchMedia();
-    // Escritorio: la sección se queda fija y el scroll avanza la historia.
+    // Escritorio: el scroll avanza la historia mientras la escena se queda fija (sticky de CSS).
     mm.add("(min-width: 768px)", () => {
       const tl = build();
       // Con la animación y no con el scroll: `scrub` sigue avanzando un momento después de parar.
       tl.eventCallback("onUpdate", () => watch(tl));
-      ScrollTrigger.create({ trigger: root, start: "top top", end: "+=210%", pin: true, scrub: 0.35, anticipatePin: 1,
-                            animation: tl });
+      ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6, animation: tl });
     });
     // Celular: se reproduce sola al llegar.
     mm.add("(max-width: 767px)", () => {
@@ -108,21 +86,22 @@ export function ApplePayStory() {
   }, { scope: ref });
 
   return (
-    <div ref={ref} className="relative flex min-h-svh items-center overflow-hidden">
+    <div ref={ref} className="relative md:motion-safe:h-[260vh]">
+      <div className="relative flex min-h-svh items-center overflow-hidden md:sticky md:top-0">
       <div aria-hidden className="mesh mesh-soft pointer-events-none absolute inset-0 opacity-70" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-3 py-16 text-center sm:px-4">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-3 py-16 text-center sm:px-4 md:pb-6 md:pt-20">
         <h2 className="display text-[clamp(2.6rem,5vw,4.25rem)]">Pagas con Apple Pay. Kipo lo anota.</h2>
         <p className="mt-3 max-w-xl text-lg text-ink-2">
           Lo conectas una sola vez. Desde ahí, cada pago sin contacto aparece en Kipo sin que escribas nada.
         </p>
 
         {/* El escenario: la terminal a la izquierda y el iPhone al centro. */}
-        <div className="relative mt-6 h-[440px] w-full max-w-3xl md:h-[470px]">
+        <div className="relative mt-6 h-[440px] w-full max-w-3xl md:h-[min(470px,50svh)]">
           <div className="absolute inset-y-0 right-[calc(50%+40px)] flex w-[38%] max-w-[178px] items-center sm:right-[calc(50%+70px)]">
             <Terminal />
           </div>
           <div className="absolute inset-0 grid place-items-center">
-            <div className="ap-phone w-[min(56vw,226px)]">
+            <div className="ap-phone w-[min(56vw,226px)] will-change-transform md:w-[min(226px,24svh)]">
               <Phone screen={<Screens amount={amount} />} />
             </div>
           </div>
@@ -137,6 +116,7 @@ export function ApplePayStory() {
             </li>
           ))}
         </ol>
+      </div>
       </div>
     </div>
   );
@@ -162,9 +142,6 @@ function Terminal() {
             <p className="display mt-0.5 text-[26px] leading-none">$89.00</p>
             <p className="mt-0.5 text-[8px] opacity-60">MXN</p>
             <div className="relative mt-2 grid size-9 place-items-center">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="ap-wave absolute inset-0 rounded-full border border-white/60" />
-              ))}
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
                 <path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17" />
               </svg>
@@ -214,21 +191,8 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
                 <path d="M6 16V10a4 4 0 0 1 4-4h6M32 6h6a4 4 0 0 1 4 4v6M42 32v6a4 4 0 0 1-4 4h-6M16 42h-6a4 4 0 0 1-4-4v-6" />
                 <path d="M17 18v3M31 18v3M24 18v8h-2M18 31c3 3 9 3 12 0" />
               </svg>
-              <svg viewBox="0 0 48 48" className="ap-faceid-ok absolute inset-0 opacity-0" fill="none" stroke="#34c759" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 16V10a4 4 0 0 1 4-4h6M32 6h6a4 4 0 0 1 4 4v6M42 32v6a4 4 0 0 1-4 4h-6M16 42h-6a4 4 0 0 1-4-4v-6" />
-                <path d="M17 18v3M31 18v3M24 18v8h-2M18 31c3 3 9 3 12 0" />
-              </svg>
             </span>
             <p className="mt-2 text-[11px] font-semibold">Pagar con Face ID</p>
-          </div>
-          {/* Acércalo al lector. */}
-          <div className="ap-hold col-start-1 row-start-1 flex flex-col items-center opacity-0">
-            <span className="ap-hold-icon grid size-12 place-items-center rounded-full border-2 border-white/80">
-              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-                <path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17" />
-              </svg>
-            </span>
-            <p className="mt-2 text-center text-[11px] font-semibold leading-tight">Acércalo<br />al lector</p>
           </div>
           {/* Listo. */}
           <div className="ap-done col-start-1 row-start-1 flex flex-col items-center opacity-0">
@@ -243,26 +207,24 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
       </div>
 
       {/* Pantalla bloqueada con el aviso de Kipo. */}
-      <div className="ap-lock absolute inset-0 opacity-0 overflow-hidden bg-[#141826] text-white">
+      <div className="ap-lock absolute inset-0 opacity-0 will-change-[opacity] overflow-hidden bg-[#141826] text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(80%_55%_at_20%_15%,#2f6b5e,transparent_70%),radial-gradient(70%_60%_at_90%_30%,#4b3f99,transparent_70%),radial-gradient(60%_50%_at_40%_95%,#6e3d2e,transparent_70%)] opacity-90" />
         <div className="relative flex flex-col items-center pt-[17%]">
           <p className="text-[10px] font-semibold opacity-85">martes 22 de diciembre</p>
           <p className="display text-[52px] leading-[0.95] tracking-tight">9:41</p>
         </div>
-        <div className="ap-notice absolute inset-x-[4%] top-[56%] flex items-start gap-2 rounded-[16px] bg-white/75 p-2.5 text-[#1c1c1e] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-xl">
-          <Image src="/app-icon.png" alt="" aria-hidden width={28} height={28} className="size-7 shrink-0 rounded-[7px]" />
+        <div className="ap-notice absolute inset-x-[4%] top-[56%] flex items-start gap-2 rounded-[16px] bg-[#e6e6ee] p-2.5 text-[#1c1c1e] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)]">
+          <Image src="/app-icon.png" alt="" aria-hidden width={28} height={28} className="size-6 shrink-0 rounded-[6px]" />
           <span className="min-w-0 flex-1">
-            <span className="flex justify-between gap-2 text-[10px]"><b className="truncate font-semibold">Anotado en Kipo</b><span className="shrink-0 opacity-50">ahora</span></span>
+            <span className="flex justify-between gap-1 text-[10px]"><b className="whitespace-nowrap font-semibold tracking-tight">Anotado en Kipo</b><span className="shrink-0 opacity-50">ahora</span></span>
             <span className="block text-[10px] leading-snug opacity-75">MXN 89.00 en Oxxo. Tócalo para clasificarlo.</span>
           </span>
-          {/* El dedo que lo toca. */}
-          <span className="ap-tap opacity-0 pointer-events-none absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/60 shadow-[0_0_0_6px_rgb(255_255_255/0.25)]" />
         </div>
         <div className="absolute inset-x-0 bottom-[3%] mx-auto h-1 w-[34%] rounded-full bg-white/80" />
       </div>
 
       {/* Inicio de Kipo con el movimiento nuevo (se abre desde el aviso). */}
-      <div className="ap-home absolute inset-0 opacity-0 origin-[50%_60%] bg-[var(--bg)] text-ink">
+      <div className="ap-home absolute inset-0 opacity-0 will-change-[opacity] bg-[var(--bg)] text-ink">
         <div aria-hidden className="mesh absolute inset-x-0 top-0 h-[60%]" />
         <div className="relative flex flex-col items-center px-[5%] pt-[18%]">
           <Kipo stage="sprout" mood="happy" className="w-[38%]" title="Kipo" />
@@ -272,7 +234,7 @@ function Screens({ amount }: { amount: React.RefObject<HTMLSpanElement | null> }
           </p>
           <div className="mt-[14%] w-full">
             <div className="flex justify-between text-[10px] text-ink-2"><span>hoy</span><span>−MXN 89.00</span></div>
-            <div className="ap-new glass mt-2 flex items-center gap-1.5 rounded-[14px] p-2">
+            <div className="ap-new surface mt-2 flex items-center gap-1.5 rounded-[14px] p-2">
               <span className="grid size-6 shrink-0 place-items-center rounded-[8px] bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] text-[13px]">?</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[11px] font-semibold">Oxxo</span>

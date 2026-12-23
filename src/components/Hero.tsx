@@ -9,7 +9,7 @@ import { Phone } from "./Phone";
 
 /**
  * El iPhone de la portada con Inicio. Kipo, dentro de la pantalla, está vivo: parpadea, se mece y
- * cada pocos segundos le cae agua o sol y reacciona, como en la app. Al bajar, el iPhone se aleja.
+ * cada pocos segundos le cae agua o sol y reacciona, como en la app. Al bajar, el iPhone se queda un poco atrás.
  */
 export function HeroVisual() {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,13 +18,13 @@ export function HeroVisual() {
   useGSAP(() => {
     if (prefersReducedMotion() || !ref.current) return;
     gsap.to(ref.current, {
-      yPercent: 10, scale: 0.95, ease: "none",
+      yPercent: 8, ease: "none",
       scrollTrigger: { trigger: ref.current, start: "top 20%", end: "bottom top", scrub: true },
     });
   }, { scope: ref });
 
   return (
-    <div ref={ref} className="relative mx-auto w-[min(66vw,320px)] md:w-full md:max-w-[320px]">
+    <div ref={ref} className="relative mx-auto w-[min(66vw,320px)] will-change-transform md:w-full md:max-w-[320px]">
       <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 80 }, animate: { opacity: 1, y: 0 },
                                         transition: { type: "spring", stiffness: 70, damping: 16, delay: 0.15 } })}>
         <Phone light="/screens/home-light-nokipo.jpg" dark="/screens/home-dark-nokipo.jpg" priority overlay={<LiveKipo />}

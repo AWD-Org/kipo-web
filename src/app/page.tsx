@@ -4,7 +4,7 @@ import { Features } from "@/components/Features";
 import { Grow, Plants } from "@/components/Grow";
 import { HeroVisual } from "@/components/Hero";
 import { KipoPet } from "@/components/KipoPet";
-import { Rise, SplitReveal } from "@/components/Motion";
+import { Rise, Reveal } from "@/components/Motion";
 import { Faq } from "@/components/Sections";
 import { FAQ } from "@/lib/faq";
 import { Screens } from "@/components/Screens";
@@ -55,9 +55,9 @@ export default function Home() {
         <div aria-hidden className="mesh pointer-events-none absolute inset-x-0 top-0 h-[115%]" />
         <div className={`${wrap} relative grid min-h-svh items-center gap-16 pb-20 pt-32 md:grid-cols-12 md:pt-28`}>
           <div className="md:col-span-7">
-            <SplitReveal as="h1" className="display text-[clamp(3.2rem,7.4vw,6.25rem)]">
+            <Reveal as="h1" className="display text-[clamp(3.2rem,7.4vw,6.25rem)]">
               Cuida tu dinero.<br />Crece tu Kipo.
-            </SplitReveal>
+            </Reveal>
             <Rise delay={0.3}>
               <p className="mt-6 max-w-md text-lg text-ink-2 sm:text-xl">
                 Kipo lleva la cuenta de lo que gastas y lo que te pagan, te dice cuánto pagar de cada tarjeta para no
@@ -83,7 +83,7 @@ export default function Home() {
       <section aria-label="Kipo crece contigo"><Grow /></section>
       <section className={`${wrap} ${block}`} aria-label="Elige tu Kipo">
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
-          <SplitReveal className={`${h2} md:col-span-7`}>Elige tu Kipo.</SplitReveal>
+          <Reveal className={`${h2} md:col-span-7`}>Elige tu Kipo.</Reveal>
           <Rise className="md:col-span-5">
             <p className="text-lg text-ink-2">
               Hay tres, según qué tanto control quieras llevar. La eliges al empezar y puedes cambiarla
@@ -98,7 +98,7 @@ export default function Home() {
       <section className={`${wrap} ${block}`}>
         <div className="mx-auto max-w-3xl">
           <div className="text-center">
-            <SplitReveal className={h2}>Preguntas.</SplitReveal>
+            <Reveal className={h2}>Preguntas.</Reveal>
             <p className="mt-4 text-lg text-ink-2">¿Algo más? Escríbenos a <a className="text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.</p>
           </div>
           <div className="mt-12"><Faq /></div>
@@ -110,7 +110,7 @@ export default function Home() {
         <div aria-hidden className="mesh mesh-soft pointer-events-none absolute -inset-x-20 inset-y-0" />
         <div className={`${wrap} relative flex flex-col items-center py-28 text-center md:py-40`}>
           <KipoPet stage="bloom" className="w-40 sm:w-52" label="Kipo en flor. Tócalo." />
-          <SplitReveal className="display mt-8 text-[clamp(2.8rem,6vw,5.5rem)]">Tu Kipo te espera.</SplitReveal>
+          <Reveal className="display mt-8 text-[clamp(2.8rem,6vw,5.5rem)]">Tu Kipo te espera.</Reveal>
           <p className="mt-4 text-lg text-ink-2">Llega muy pronto a la App Store. Mientras, puedes tocarlo: le gusta.</p>
           <div className="mt-10"><AppStoreButton /></div>
         </div>
