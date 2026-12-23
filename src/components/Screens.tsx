@@ -1,7 +1,7 @@
 import { Phone } from "./Phone";
 import { Rise, SplitReveal } from "./Motion";
 
-/** Capturas reales de la app, con datos de ejemplo. En escritorio, la de en medio va al frente. */
+/** Capturas reales de la app, con datos de ejemplo; cada una tiene su versión "-oscuro" para el tema oscuro. En escritorio, la de en medio va al frente. */
 const SCREENS = [
   { src: "/screens/registrar.webp", title: "Registrar", body: "Monto, tarjeta y categoría.", lift: "lg:mt-28",
     alt: "Registrar un gasto de MXN 289.50 en comida, con BBVA Azul, hoy y de contado." },
@@ -30,7 +30,7 @@ export function Screens() {
               className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-[18vw] pb-10 [scrollbar-width:none] focus-visible:rounded-[28px] sm:px-[30vw] lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-4 [&::-webkit-scrollbar]:hidden">
             {SCREENS.map((s) => (
               <li key={s.src} className={`w-[64vw] max-w-[280px] shrink-0 snap-center lg:w-auto lg:max-w-none ${s.lift}`}>
-                <Phone light={s.src} alt={s.alt} />
+                <Phone light={s.src} dark={s.src.replace(".webp", "-oscuro.webp")} alt={s.alt} />
                 <h3 className="mt-6 text-center text-lg font-semibold">{s.title}</h3>
                 <p className="mt-1 text-center text-sm text-ink-2">{s.body}</p>
               </li>
